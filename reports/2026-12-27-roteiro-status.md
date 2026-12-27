@@ -17,14 +17,14 @@ Tiny, PDV, buy box, provador virtual (este último em `wip/virtual-try-on`).
 | 1 | Selo "chega hoje" | pela metade | `shipping.ArrivesToday` + política `shipping.same_day_cutoff`; aparece só na cotação de frete (SxShippingOptions). Não aparece na busca, nos cards nem no app-store (Nuxt) |
 | 2 | Compra garantida com regra pública | falta | só regras de disputa (`returns/application/rules.go`); nenhuma página/política de garantia |
 | 3 | Loja verificada com selo | falta | só verificação de contato em identity |
-| 4 | Avaliação com foto/vídeo, nota da entrega, ocultação de dados | falta | reviews só texto; sem mídia nem redação automática |
+| 4 | Avaliação com foto/vídeo, nota da entrega, ocultação de dados | pela metade | nota da entrega pronta, inclusive no formulário da vitrine (`storefront.reviewForm.get`, core 3e7775c5); falta foto/vídeo com ocultação automática |
 | 5 | Aviso antes de punir | falta | sem fluxo de advertência prévia |
-| 6 | Vale-presente e saldo | falta | só pontos de fidelidade |
+| 6 | Vale-presente e saldo | pronto | `loyalty.gift_cards` (core 0c20d610): loja emite, comprador resgata e usa no checkout; tela no admin, no painel da loja e na vitrine |
 | 7 | Comprar pelo WhatsApp | pela metade | provedores e carrinho abandonado; sem catálogo/carrinho/Pix na conversa |
-| 8 | Entrega agendada e pagar na entrega | pela metade | pagamento manual "arranged"; sem janela de horário escolhida |
+| 8 | Entrega agendada e pagar na entrega | pela metade | entrega agendada pronta (`shipping.scheduled_delivery`, core 0c20d610); pagar na entrega falta: exige pedido colocado antes do pagamento no checkout |
 | 9 | Lista de desejos compartilhável | pela metade | favoritos com link; sem lista nomeada/presente |
-| 10 | ROI no painel de anúncios e "por que apareceu" | pela metade | gasto e vendas atribuídas existem; falta o número e a explicação |
-| 11 | Relatório "a cidade procura e não encontra" | falta | busca sem registro de consultas sem resultado agregado |
+| 10 | ROI no painel de anúncios e "por que apareceu" | pronto | `ads.roi_report` e `listings.sponsored_reasons` (core 3e7775c5) |
+| 11 | Relatório "a cidade procura e não encontra" | pronto | `listings.search_misses` (core 3e7775c5), relatório no admin |
 | 12 | Omie | falta | citado só em comentário de `integrations/ports/erp.go` |
 | 13 | Canais com estoque único | pela metade | módulo channels só com conector sandbox |
 | 14 | Atacado B2B | pela metade | só `min_quantity` de promoção |

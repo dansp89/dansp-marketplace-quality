@@ -1,0 +1,737 @@
+{
+  "rotulo": "4000",
+  "cenario": "checkout",
+  "classe": "checkout (por etapa)",
+  "orcamento_p95_ms": 500,
+  "rps_max_no_orcamento": 181.4,
+  "quebra": "descartadas 174",
+  "gerador_saturou_antes": false,
+  "memoria_ociosa_mb": {
+    "transaction-api": 51.8,
+    "control-plane-api": 46.6,
+    "commerce-api": 56.5,
+    "worker": 14.2,
+    "postgres": 308.6,
+    "dev-idp": 85,
+    "nats": 106.5,
+    "valkey": 3.2
+  },
+  "conexoes_ociosas": {
+    "control-plane-api": 3,
+    "transaction-api": 2,
+    "commerce-api": 3,
+    "worker": 4,
+    "local": 1
+  },
+  "sut_cpus": "0-5",
+  "k6_cpus": "6,7",
+  "degraus": [
+    {
+      "cenario": "checkout",
+      "taxa_alvo_iter_s": 5,
+      "duracao_s": 20,
+      "rps": 46.5,
+      "iteracoes": 101,
+      "iteracoes_descartadas": 0,
+      "p50_ms": 3.324059,
+      "p95_ms": 20.7203354,
+      "p99_ms": 36.68689572,
+      "p95_pior_endpoint_ms": 42.991137,
+      "erro": 0,
+      "bytes_recebidos_por_req": 2863.4790096878364,
+      "bytes_enviados_por_req": 442.767491926803,
+      "endpoints": {
+        "POST /checkouts": {
+          "requisicoes": 101,
+          "p50_ms": 19.128696,
+          "p95_ms": 42.991137,
+          "p99_ms": 119.157992,
+          "erro": 0
+        },
+        "PUT /carts/{id}/items/{vid}": {
+          "requisicoes": 101,
+          "p50_ms": 4.694841,
+          "p95_ms": 7.404012,
+          "p99_ms": 8.527833,
+          "erro": 0
+        },
+        "POST /payments/{id}/manual-confirmation": {
+          "requisicoes": 101,
+          "p50_ms": 11.90501,
+          "p95_ms": 25.997048,
+          "p99_ms": 42.716914,
+          "erro": 0
+        },
+        "GET /storefronts/{id}/products": {
+          "requisicoes": 101,
+          "p50_ms": 5.174049,
+          "p95_ms": 9.328901,
+          "p99_ms": 13.341772,
+          "erro": 0
+        },
+        "GET /storefronts/{id}/products/{pid}": {
+          "requisicoes": 101,
+          "p50_ms": 2.310904,
+          "p95_ms": 4.211499,
+          "p99_ms": 5.638401,
+          "erro": 0
+        },
+        "GET /checkouts/{id}": {
+          "requisicoes": 202,
+          "p50_ms": 1.2643710000000001,
+          "p95_ms": 2.549694399999998,
+          "p99_ms": 5.978926180000012,
+          "erro": 0
+        },
+        "GET /stores/{id}/manual-payments": {
+          "requisicoes": 101,
+          "p50_ms": 1.364623,
+          "p95_ms": 5.571813,
+          "p99_ms": 11.086257,
+          "erro": 0
+        },
+        "POST /carts": {
+          "requisicoes": 101,
+          "p50_ms": 1.955936,
+          "p95_ms": 7.832801,
+          "p99_ms": 12.123636,
+          "erro": 0
+        }
+      },
+      "pedidos": 101,
+      "requisicoes_por_pedido": 9,
+      "tempo_do_pedido_p95_ms": 1096,
+      "cpu_ms_por_req": {
+        "commerce-api": 0.885,
+        "transaction-api": 1.482,
+        "control-plane-api": 0.002,
+        "worker": 2.654,
+        "postgres": 15.011,
+        "nats": 1.243,
+        "valkey": 0.033,
+        "dev-idp": 0.065
+      },
+      "cpu_nucleos_medios": {
+        "commerce-api": 0.036,
+        "transaction-api": 0.06,
+        "control-plane-api": 0,
+        "worker": 0.108,
+        "postgres": 0.611,
+        "nats": 0.051,
+        "valkey": 0.001,
+        "dev-idp": 0.003
+      },
+      "memoria_max_mb": {
+        "commerce-api": 108.3,
+        "transaction-api": 80.4,
+        "control-plane-api": 47,
+        "worker": 18.5,
+        "postgres": 808.6,
+        "nats": 110.8,
+        "valkey": 3.5,
+        "dev-idp": 85
+      },
+      "banco": {
+        "consultas_por_req": 28.671689989235738,
+        "tempo_banco_ms_por_req": 3.341210224973088,
+        "transacoes_por_req": 18.241119483315394,
+        "acerto_cache": 0.9945326568328473,
+        "blocos_lidos_disco": 3695,
+        "wal_bytes_por_req": 16512.26480086114,
+        "wal_bytes_total": 15339894,
+        "crescimento_banco_bytes": 1744896,
+        "linhas_inseridas": 6749,
+        "linhas_lidas_por_req": 392.64370290635094,
+        "conexoes_max": {
+          "control-plane-api": 3,
+          "transaction-api": 3,
+          "commerce-api": 10,
+          "worker": 10,
+          "local": 1
+        },
+        "top_consultas": [
+          {
+            "calls": 202,
+            "total_ms": 368.5,
+            "media_ms": 1.824,
+            "query": "UPDATE listings.listings SET category_id = $1, brand = $2, options = $3::text[], price_min = $4, compare_at = $5, currency = $6, rating_hund"
+          },
+          {
+            "calls": 2525,
+            "total_ms": 309.3,
+            "media_ms": 0.122,
+            "query": "INSERT INTO platform.inbox (consumer, event_id, occurred_on) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING"
+          },
+          {
+            "calls": 606,
+            "total_ms": 154,
+            "media_ms": 0.254,
+            "query": "INSERT INTO checkout.session_steps (session_id, step, outcome, detail, occurred_at) VALUES ($1, $2, $3, $4, $5)"
+          },
+          {
+            "calls": 808,
+            "total_ms": 131.5,
+            "media_ms": 0.163,
+            "query": "UPDATE checkout.sessions SET currency = $1, status = $2, step = $3, payment_method_token = $4, total_amount = $5, reservation_id = $6, reser"
+          },
+          {
+            "calls": 909,
+            "total_ms": 113.9,
+            "media_ms": 0.125,
+            "query": "INSERT INTO platform.outbox (event_id, event_type, event_version, subject, envelope, occurred_at) VALUES ($1, $2, $3, $4, $5, $6)"
+          },
+          {
+            "calls": 202,
+            "total_ms": 96.8,
+            "media_ms": 0.479,
+            "query": "INSERT INTO ledger.journal_entries (transaction_id, account_id, direction, amount, currency) VALUES ($1, $2, $3, $4, $5)"
+          }
+        ]
+      },
+      "fila": {
+        "outbox_pendente_inicio": 0,
+        "outbox_pendente_max": 23,
+        "nats_pendente_max": 0
+      },
+      "k6": {
+        "cpu_media_fracao": 0.012,
+        "cpu_pico_fracao": 0.015,
+        "nucleos": "6,7",
+        "saida": 0
+      },
+      "dentro_do_orcamento": true,
+      "motivos": []
+    },
+    {
+      "cenario": "checkout",
+      "taxa_alvo_iter_s": 10,
+      "duracao_s": 20,
+      "rps": 91.5,
+      "iteracoes": 201,
+      "iteracoes_descartadas": 0,
+      "p50_ms": 3.295238,
+      "p95_ms": 20.314428799999998,
+      "p99_ms": 32.54013424000001,
+      "p95_pior_endpoint_ms": 34.689173,
+      "erro": 0,
+      "bytes_recebidos_por_req": 2841.685620557682,
+      "bytes_enviados_por_req": 444.8441771459814,
+      "endpoints": {
+        "GET /stores/{id}/manual-payments": {
+          "requisicoes": 201,
+          "p50_ms": 1.365605,
+          "p95_ms": 3.484027,
+          "p99_ms": 4.982444,
+          "erro": 0
+        },
+        "POST /checkouts": {
+          "requisicoes": 201,
+          "p50_ms": 19.270202,
+          "p95_ms": 34.689173,
+          "p99_ms": 45.950048,
+          "erro": 0
+        },
+        "GET /storefronts/{id}/products": {
+          "requisicoes": 201,
+          "p50_ms": 5.483658,
+          "p95_ms": 11.644298,
+          "p99_ms": 14.172896,
+          "erro": 0
+        },
+        "POST /carts": {
+          "requisicoes": 201,
+          "p50_ms": 1.874394,
+          "p95_ms": 3.955534,
+          "p99_ms": 7.325322,
+          "erro": 0
+        },
+        "GET /storefronts/{id}/products/{pid}": {
+          "requisicoes": 201,
+          "p50_ms": 2.579028,
+          "p95_ms": 5.129299,
+          "p99_ms": 9.66988,
+          "erro": 0
+        },
+        "POST /payments/{id}/manual-confirmation": {
+          "requisicoes": 201,
+          "p50_ms": 11.596948,
+          "p95_ms": 23.256315,
+          "p99_ms": 34.464007,
+          "erro": 0
+        },
+        "GET /checkouts/{id}": {
+          "requisicoes": 402,
+          "p50_ms": 1.2938705000000001,
+          "p95_ms": 3.40593485,
+          "p99_ms": 6.000005750000005,
+          "erro": 0
+        },
+        "PUT /carts/{id}/items/{vid}": {
+          "requisicoes": 201,
+          "p50_ms": 4.938779,
+          "p95_ms": 9.460707,
+          "p99_ms": 14.98696,
+          "erro": 0
+        }
+      },
+      "pedidos": 201,
+      "requisicoes_por_pedido": 9,
+      "tempo_do_pedido_p95_ms": 1094,
+      "cpu_ms_por_req": {
+        "commerce-api": 0.965,
+        "transaction-api": 1.452,
+        "control-plane-api": 0.001,
+        "worker": 2.376,
+        "postgres": 9.016,
+        "nats": 0.875,
+        "valkey": 0.017,
+        "dev-idp": 0.043
+      },
+      "cpu_nucleos_medios": {
+        "commerce-api": 0.081,
+        "transaction-api": 0.121,
+        "control-plane-api": 0,
+        "worker": 0.199,
+        "postgres": 0.754,
+        "nats": 0.073,
+        "valkey": 0.001,
+        "dev-idp": 0.004
+      },
+      "memoria_max_mb": {
+        "commerce-api": 99.6,
+        "transaction-api": 89.7,
+        "control-plane-api": 47,
+        "worker": 19,
+        "postgres": 842.1,
+        "nats": 117.6,
+        "valkey": 3.5,
+        "dev-idp": 85
+      },
+      "banco": {
+        "consultas_por_req": 28.50410060142154,
+        "tempo_banco_ms_por_req": 2.834020036085292,
+        "transacoes_por_req": 15.641334062329141,
+        "acerto_cache": 0.9985809138411975,
+        "blocos_lidos_disco": 903,
+        "wal_bytes_por_req": 7625.137780207764,
+        "wal_bytes_total": 13946377,
+        "crescimento_banco_bytes": 3260416,
+        "linhas_inseridas": 13329,
+        "linhas_lidas_por_req": 166.05522143247677,
+        "conexoes_max": {
+          "control-plane-api": 3,
+          "transaction-api": 4,
+          "commerce-api": 10,
+          "worker": 10,
+          "local": 1
+        },
+        "top_consultas": [
+          {
+            "calls": 5025,
+            "total_ms": 624.2,
+            "media_ms": 0.124,
+            "query": "INSERT INTO platform.inbox (consumer, event_id, occurred_on) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING"
+          },
+          {
+            "calls": 1608,
+            "total_ms": 284.9,
+            "media_ms": 0.177,
+            "query": "UPDATE checkout.sessions SET currency = $1, status = $2, step = $3, payment_method_token = $4, total_amount = $5, reservation_id = $6, reser"
+          },
+          {
+            "calls": 1206,
+            "total_ms": 253.2,
+            "media_ms": 0.21,
+            "query": "INSERT INTO checkout.session_steps (session_id, step, outcome, detail, occurred_at) VALUES ($1, $2, $3, $4, $5)"
+          },
+          {
+            "calls": 1809,
+            "total_ms": 181.5,
+            "media_ms": 0.1,
+            "query": "INSERT INTO platform.outbox (event_id, event_type, event_version, subject, envelope, occurred_at) VALUES ($1, $2, $3, $4, $5, $6)"
+          },
+          {
+            "calls": 1206,
+            "total_ms": 164.8,
+            "media_ms": 0.137,
+            "query": "SELECT e.variant_id, e.price_amount, l.id AS price_list_id, l.version AS price_list_version, l.priority FROM pricing.price_entries e JOIN pr"
+          },
+          {
+            "calls": 402,
+            "total_ms": 152.9,
+            "media_ms": 0.38,
+            "query": "INSERT INTO ledger.journal_entries (transaction_id, account_id, direction, amount, currency) VALUES ($1, $2, $3, $4, $5)"
+          }
+        ]
+      },
+      "fila": {
+        "outbox_pendente_inicio": 0,
+        "outbox_pendente_max": 49,
+        "nats_pendente_max": 0
+      },
+      "k6": {
+        "cpu_media_fracao": 0.025,
+        "cpu_pico_fracao": 0.029,
+        "nucleos": "6,7",
+        "saida": 0
+      },
+      "dentro_do_orcamento": true,
+      "motivos": []
+    },
+    {
+      "cenario": "checkout",
+      "taxa_alvo_iter_s": 20,
+      "duracao_s": 20,
+      "rps": 181.4,
+      "iteracoes": 401,
+      "iteracoes_descartadas": 0,
+      "p50_ms": 4.0627,
+      "p95_ms": 28.850160799999998,
+      "p99_ms": 50.23908739999997,
+      "p95_pior_endpoint_ms": 54.691312,
+      "erro": 0,
+      "bytes_recebidos_por_req": 2927.8575365114357,
+      "bytes_enviados_por_req": 445.9065858363185,
+      "endpoints": {
+        "GET /stores/{id}/manual-payments": {
+          "requisicoes": 401,
+          "p50_ms": 1.572607,
+          "p95_ms": 4.69561,
+          "p99_ms": 10.473592,
+          "erro": 0
+        },
+        "GET /storefronts/{id}/products/{pid}": {
+          "requisicoes": 401,
+          "p50_ms": 3.322119,
+          "p95_ms": 8.016203,
+          "p99_ms": 10.746763,
+          "erro": 0
+        },
+        "GET /storefronts/{id}/products": {
+          "requisicoes": 401,
+          "p50_ms": 6.927949,
+          "p95_ms": 13.622099,
+          "p99_ms": 24.259069,
+          "erro": 0
+        },
+        "POST /checkouts": {
+          "requisicoes": 401,
+          "p50_ms": 22.728144,
+          "p95_ms": 54.691312,
+          "p99_ms": 116.928589,
+          "erro": 0
+        },
+        "POST /carts": {
+          "requisicoes": 401,
+          "p50_ms": 2.355497,
+          "p95_ms": 6.260124,
+          "p99_ms": 10.678206,
+          "erro": 0
+        },
+        "PUT /carts/{id}/items/{vid}": {
+          "requisicoes": 401,
+          "p50_ms": 5.945059,
+          "p95_ms": 12.903012,
+          "p99_ms": 29.749516,
+          "erro": 0
+        },
+        "POST /payments/{id}/manual-confirmation": {
+          "requisicoes": 401,
+          "p50_ms": 15.203293,
+          "p95_ms": 33.583677,
+          "p99_ms": 57.939601,
+          "erro": 0
+        },
+        "GET /checkouts/{id}": {
+          "requisicoes": 802,
+          "p50_ms": 1.7100724999999999,
+          "p95_ms": 4.511805049999996,
+          "p99_ms": 7.46033563,
+          "erro": 0
+        }
+      },
+      "pedidos": 401,
+      "requisicoes_por_pedido": 9,
+      "tempo_do_pedido_p95_ms": 1133,
+      "cpu_ms_por_req": {
+        "commerce-api": 1.056,
+        "transaction-api": 1.577,
+        "control-plane-api": 0.001,
+        "worker": 2.665,
+        "postgres": 8.916,
+        "nats": 0.817,
+        "valkey": 0.009,
+        "dev-idp": 0.016
+      },
+      "cpu_nucleos_medios": {
+        "commerce-api": 0.168,
+        "transaction-api": 0.251,
+        "control-plane-api": 0,
+        "worker": 0.424,
+        "postgres": 1.418,
+        "nats": 0.13,
+        "valkey": 0.001,
+        "dev-idp": 0.003
+      },
+      "memoria_max_mb": {
+        "commerce-api": 94.7,
+        "transaction-api": 94.3,
+        "control-plane-api": 47,
+        "worker": 19.3,
+        "postgres": 895.3,
+        "nats": 134.1,
+        "valkey": 3.2,
+        "dev-idp": 85
+      },
+      "banco": {
+        "consultas_por_req": 29.458528520253513,
+        "tempo_banco_ms_por_req": 3.3537707784513633,
+        "transacoes_por_req": 16.524937999448884,
+        "acerto_cache": 0.9995022379877059,
+        "blocos_lidos_disco": 641,
+        "wal_bytes_por_req": 6963.247451088454,
+        "wal_bytes_total": 25269625,
+        "crescimento_banco_bytes": 12533760,
+        "linhas_inseridas": 27411,
+        "linhas_lidas_por_req": 201.69413061449436,
+        "conexoes_max": {
+          "control-plane-api": 3,
+          "transaction-api": 7,
+          "commerce-api": 10,
+          "worker": 10,
+          "local": 1
+        },
+        "top_consultas": [
+          {
+            "calls": 10656,
+            "total_ms": 1460.3,
+            "media_ms": 0.137,
+            "query": "INSERT INTO platform.inbox (consumer, event_id, occurred_on) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING"
+          },
+          {
+            "calls": 3208,
+            "total_ms": 649.1,
+            "media_ms": 0.202,
+            "query": "UPDATE checkout.sessions SET currency = $1, status = $2, step = $3, payment_method_token = $4, total_amount = $5, reservation_id = $6, reser"
+          },
+          {
+            "calls": 2406,
+            "total_ms": 599,
+            "media_ms": 0.249,
+            "query": "INSERT INTO checkout.session_steps (session_id, step, outcome, detail, occurred_at) VALUES ($1, $2, $3, $4, $5)"
+          },
+          {
+            "calls": 2406,
+            "total_ms": 389.1,
+            "media_ms": 0.162,
+            "query": "SELECT e.variant_id, e.price_amount, l.id AS price_list_id, l.version AS price_list_version, l.priority FROM pricing.price_entries e JOIN pr"
+          },
+          {
+            "calls": 802,
+            "total_ms": 375,
+            "media_ms": 0.468,
+            "query": "INSERT INTO ledger.journal_entries (transaction_id, account_id, direction, amount, currency) VALUES ($1, $2, $3, $4, $5)"
+          },
+          {
+            "calls": 3612,
+            "total_ms": 351.7,
+            "media_ms": 0.097,
+            "query": "INSERT INTO platform.outbox (event_id, event_type, event_version, subject, envelope, occurred_at) VALUES ($1, $2, $3, $4, $5, $6)"
+          }
+        ]
+      },
+      "fila": {
+        "outbox_pendente_inicio": 0,
+        "outbox_pendente_max": 109,
+        "nats_pendente_max": 0
+      },
+      "k6": {
+        "cpu_media_fracao": 0.049,
+        "cpu_pico_fracao": 0.07,
+        "nucleos": "6,7",
+        "saida": 0
+      },
+      "dentro_do_orcamento": true,
+      "motivos": []
+    },
+    {
+      "cenario": "checkout",
+      "taxa_alvo_iter_s": 40,
+      "duracao_s": 20,
+      "rps": 397.6,
+      "iteracoes": 626,
+      "iteracoes_descartadas": 174,
+      "p50_ms": 5.416645,
+      "p95_ms": 73.92821384999995,
+      "p99_ms": 128.32321322999962,
+      "p95_pior_endpoint_ms": 152.0321375,
+      "erro": 0,
+      "bytes_recebidos_por_req": 2167.8376509054324,
+      "bytes_enviados_por_req": 366.0006287726358,
+      "endpoints": {
+        "GET /stores/{id}/manual-payments": {
+          "requisicoes": 626,
+          "p50_ms": 3.2098820000000003,
+          "p95_ms": 9.921215499999999,
+          "p99_ms": 16.8995195,
+          "erro": 0
+        },
+        "POST /checkouts": {
+          "requisicoes": 626,
+          "p50_ms": 74.232606,
+          "p95_ms": 152.0321375,
+          "p99_ms": 187.83997100000002,
+          "erro": 0
+        },
+        "POST /payments/{id}/manual-confirmation": {
+          "requisicoes": 626,
+          "p50_ms": 43.444067000000004,
+          "p95_ms": 93.061331,
+          "p99_ms": 114.11201975,
+          "erro": 0
+        },
+        "GET /storefronts/{id}/products": {
+          "requisicoes": 626,
+          "p50_ms": 11.1395955,
+          "p95_ms": 25.5306525,
+          "p99_ms": 37.34626525,
+          "erro": 0
+        },
+        "GET /checkouts/{id}": {
+          "requisicoes": 3550,
+          "p50_ms": 3.3082455,
+          "p95_ms": 11.807419449999994,
+          "p99_ms": 18.92862068999999,
+          "erro": 0
+        },
+        "PUT /carts/{id}/items/{vid}": {
+          "requisicoes": 626,
+          "p50_ms": 13.8075565,
+          "p95_ms": 31.617839,
+          "p99_ms": 40.381659,
+          "erro": 0
+        },
+        "GET /storefronts/{id}/products/{pid}": {
+          "requisicoes": 626,
+          "p50_ms": 5.2779255,
+          "p95_ms": 15.92406075,
+          "p99_ms": 21.959239500000002,
+          "erro": 0
+        },
+        "POST /carts": {
+          "requisicoes": 626,
+          "p50_ms": 4.2549745,
+          "p95_ms": 11.5193545,
+          "p99_ms": 18.48328725,
+          "erro": 0
+        }
+      },
+      "pedidos": 626,
+      "requisicoes_por_pedido": 12.670926517571885,
+      "tempo_do_pedido_p95_ms": 6217.5,
+      "cpu_ms_por_req": {
+        "commerce-api": 0.8,
+        "transaction-api": 1.403,
+        "control-plane-api": 0.006,
+        "worker": 1.812,
+        "postgres": 6.798,
+        "nats": 0.53,
+        "valkey": 0.005,
+        "dev-idp": 0.007
+      },
+      "cpu_nucleos_medios": {
+        "commerce-api": 0.249,
+        "transaction-api": 0.437,
+        "control-plane-api": 0.002,
+        "worker": 0.564,
+        "postgres": 2.116,
+        "nats": 0.165,
+        "valkey": 0.002,
+        "dev-idp": 0.002
+      },
+      "memoria_max_mb": {
+        "commerce-api": 95,
+        "transaction-api": 103.2,
+        "control-plane-api": 47.1,
+        "worker": 19.6,
+        "postgres": 990.2,
+        "nats": 153.3,
+        "valkey": 3.5,
+        "dev-idp": 85
+      },
+      "banco": {
+        "consultas_por_req": 21.351609657947687,
+        "tempo_banco_ms_por_req": 3.7797837154175022,
+        "transacoes_por_req": 12.149647887323944,
+        "acerto_cache": 0.9950479344911933,
+        "blocos_lidos_disco": 10412,
+        "wal_bytes_por_req": 5227.0631287726355,
+        "wal_bytes_total": 41565606,
+        "crescimento_banco_bytes": 17793024,
+        "linhas_inseridas": 41720,
+        "linhas_lidas_por_req": 514.9097082494969,
+        "conexoes_max": {
+          "control-plane-api": 3,
+          "transaction-api": 10,
+          "commerce-api": 10,
+          "worker": 10,
+          "local": 2
+        },
+        "top_consultas": [
+          {
+            "calls": 15729,
+            "total_ms": 2866,
+            "media_ms": 0.182,
+            "query": "INSERT INTO platform.inbox (consumer, event_id, occurred_on) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING"
+          },
+          {
+            "calls": 5008,
+            "total_ms": 1725.8,
+            "media_ms": 0.345,
+            "query": "UPDATE checkout.sessions SET currency = $1, status = $2, step = $3, payment_method_token = $4, total_amount = $5, reservation_id = $6, reser"
+          },
+          {
+            "calls": 3756,
+            "total_ms": 1636.3,
+            "media_ms": 0.436,
+            "query": "INSERT INTO checkout.session_steps (session_id, step, outcome, detail, occurred_at) VALUES ($1, $2, $3, $4, $5)"
+          },
+          {
+            "calls": 1878,
+            "total_ms": 976.9,
+            "media_ms": 0.52,
+            "query": "UPDATE payments.payments SET provider = $1, provider_payment_id = $2, route = $3, authorized_amount = $4, captured_amount = $5, refunded_amo"
+          },
+          {
+            "calls": 3706,
+            "total_ms": 969.5,
+            "media_ms": 0.262,
+            "query": "SELECT e.variant_id, e.price_amount, l.id AS price_list_id, l.version AS price_list_version, l.priority FROM pricing.price_entries e JOIN pr"
+          },
+          {
+            "calls": 5634,
+            "total_ms": 902.3,
+            "media_ms": 0.16,
+            "query": "INSERT INTO platform.outbox (event_id, event_type, event_version, subject, envelope, occurred_at) VALUES ($1, $2, $3, $4, $5, $6)"
+          }
+        ]
+      },
+      "fila": {
+        "outbox_pendente_inicio": 0,
+        "outbox_pendente_max": 159,
+        "nats_pendente_max": 0
+      },
+      "k6": {
+        "cpu_media_fracao": 0.094,
+        "cpu_pico_fracao": 0.132,
+        "nucleos": "6,7",
+        "saida": 0
+      },
+      "dentro_do_orcamento": false,
+      "motivos": [
+        "descartadas 174"
+      ]
+    }
+  ],
+  "medido_em": "2026-12-25T12:31:48.989Z"
+}
