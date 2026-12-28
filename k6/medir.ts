@@ -32,7 +32,7 @@ const K6_CPUS = process.env.K6_CPUS || "6,7"
 const SUT_CPUS = process.env.SUT_CPUS || "0-5"
 const DURACAO = Number(process.env.DURACAO || 20)
 /* O projeto compose medido; ver CARGA_COMPOSE_PROJECT em preparar.ts. */
-const PROJECT = process.env.CARGA_COMPOSE_PROJECT || "sellvex-minimal"
+const PROJECT = process.env.CARGA_COMPOSE_PROJECT || "dansp-minimal"
 const K6_IMG = "grafana/k6:0.57.0"
 /* K6_LOCAL=1: o k6 instalado na máquina, preso a K6_CPUS com taskset, em
    vez do contêiner (sem baixar a imagem). A CPU dele vem de /proc. */
@@ -83,7 +83,7 @@ function ips(): Record<string, string> {
 
 function conexoes(mapa: Record<string, string>): Record<string, number> {
   const r: Record<string, number> = {}
-  for (const l of psql("select coalesce(host(client_addr),'local'), count(*) from pg_stat_activity where datname='sellvex' group by 1").split("\n").filter(Boolean)) {
+  for (const l of psql("select coalesce(host(client_addr),'local'), count(*) from pg_stat_activity where datname='dansp' group by 1").split("\n").filter(Boolean)) {
     const [ip, n] = l.split("|")
     const k = mapa[ip!] ?? ip!
     r[k] = (r[k] ?? 0) + Number(n)
@@ -93,16 +93,16 @@ function conexoes(mapa: Record<string, string>): Record<string, number> {
 
 function dbStat() {
   const [x, hit, read, tupr, tupf, tupi, tupu, wal, size] = psql(`select xact_commit+xact_rollback, blks_hit, blks_read, tup_returned, tup_fetched, tup_inserted, tup_updated,
-    (select wal_bytes from pg_stat_wal), pg_database_size('sellvex') from pg_stat_database where datname='sellvex'`).split("|").map(Number)
+    (select wal_bytes from pg_stat_wal), pg_database_size('dansp') from pg_stat_database where datname='dansp'`).split("|").map(Number)
   return { xact: x!, hit: hit!, read: read!, tup_returned: tupr!, tup_fetched: tupf!, tup_inserted: tupi!, tup_updated: tupu!, wal: wal!, size: size! }
 }
 function statements() {
   const [calls, ms, rows] = psql(`select coalesce(sum(calls),0), coalesce(sum(total_exec_time),0), coalesce(sum(rows),0) from pg_stat_statements s
-    join pg_database d on d.oid=s.dbid where d.datname='sellvex' and s.query not ilike '%pg_stat%' and s.query not ilike '%pg_database%' and s.query not ilike '%pg_class%'
+    join pg_database d on d.oid=s.dbid where d.datname='dansp' and s.query not ilike '%pg_stat%' and s.query not ilike '%pg_database%' and s.query not ilike '%pg_class%'
     and s.query not ilike '%platform.outbox where published_at%' and s.query !~* '^\\s*(begin|commit|rollback|set |select \\$1$)'`).split("|").map(Number)
-  const [tx] = psql(`select coalesce(sum(calls),0) from pg_stat_statements s join pg_database d on d.oid=s.dbid where d.datname='sellvex' and s.query ~* '^\\s*(begin|commit|rollback)'`).split("|").map(Number)
+  const [tx] = psql(`select coalesce(sum(calls),0) from pg_stat_statements s join pg_database d on d.oid=s.dbid where d.datname='dansp' and s.query ~* '^\\s*(begin|commit|rollback)'`).split("|").map(Number)
   const top = psql(`select calls, round(total_exec_time::numeric,1), round(mean_exec_time::numeric,3), left(regexp_replace(query,'\\s+',' ','g'),140) from pg_stat_statements s
-    join pg_database d on d.oid=s.dbid where d.datname='sellvex' and s.query not ilike '%pg_stat%' order by total_exec_time desc limit 6`)
+    join pg_database d on d.oid=s.dbid where d.datname='dansp' and s.query not ilike '%pg_stat%' order by total_exec_time desc limit 6`)
     .split("\n").filter(Boolean).map((l) => { const [c, t, m, q] = l.split("|"); return { calls: Number(c), total_ms: Number(t), media_ms: Number(m), query: q } })
   return { calls: calls!, exec_ms: ms!, rows: rows!, tx_stmts: tx!, top }
 }

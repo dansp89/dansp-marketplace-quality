@@ -56,7 +56,7 @@ async function shot(page: Page, name: string) {
   await page.screenshot({ path: test.info().outputPath(`${name}.png`), fullPage: true })
 }
 async function courierToken(): Promise<string> {
-  const r = await fetch(`${IDP}/token`, { method: "POST", body: new URLSearchParams({ grant_type: "client_credentials", client_id: L.courier.client, client_secret: L.courier.secret, audience: "sellvex-api" }) })
+  const r = await fetch(`${IDP}/token`, { method: "POST", body: new URLSearchParams({ grant_type: "client_credentials", client_id: L.courier.client, client_secret: L.courier.secret, audience: "dansp-api" }) })
   return ((await r.json()) as { access_token: string }).access_token
 }
 
@@ -93,7 +93,7 @@ test("CDL cria a frota, aprova o entregador e aceita o pedido de entrada", async
   fleetId = page.url().match(/fleets\/([0-9a-f-]{36})/)?.[1] ?? ""
   expect(fleetId).not.toBe("")
 
-  /* O entregador pede entrada pelo app Sellvex Log. */
+  /* O entregador pede entrada pelo app DanSP Log. */
   const r = await fetch(`${TRANSACTION}/v1/courier/fleet-applications`, {
     method: "POST",
     headers: { authorization: `Bearer ${await courierToken()}`, "content-type": "application/json", "idempotency-key": crypto.randomUUID() },
@@ -154,7 +154,7 @@ test("lojista liga a entrega local, marca pronto e imprime a etiqueta", async ({
   await page.getByRole("switch", { name: "Entregar em outro endereço" }).click({ force: true })
   await expect(page.getByRole("heading", { name: "Entrega (o comprador)" })).toBeVisible()
   for (const [title, number] of [["Coleta (a loja)", "100"], ["Entrega (o comprador)", "250"]] as const) {
-    const box = page.locator(".sx-address", { has: page.getByRole("heading", { name: title }) })
+    const box = page.locator(".ds-address", { has: page.getByRole("heading", { name: title }) })
     await box.getByLabel("CEP").fill("69005010")
     await box.getByRole("button", { name: "Buscar" }).click()
     await expect(box.getByLabel("Cidade")).toHaveValue("Manaus")

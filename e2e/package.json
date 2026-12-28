@@ -1,5 +1,5 @@
 {
-  "name": "sellvex-marketplace-e2e",
+  "name": "dansp-marketplace-e2e",
   "private": true,
   "type": "module",
   "description": "Ponta a ponta entre as apps: comprador na loja (web e celular) e lojista no painel",

@@ -1,4 +1,4 @@
-/* Prepara a stack para o ponta a ponta do app Sellvex Log
+/* Prepara a stack para o ponta a ponta do app DanSP Log
  * (core docs/logistica.md §9). Roda depois de `prepare-stack` (lê
  * .tmp/state.json: a loja e o lojista) e é idempotente.
  *
@@ -41,28 +41,28 @@ const TRANSACTION = env("E2E_TRANSACTION", "http://localhost:8083")
 const IDP = env("E2E_IDP", "http://localhost:9000")
 const IDP_ADMIN_SECRET = env("E2E_IDP_ADMIN_SECRET", "local-devidp-admin-secret")
 const ISSUER = env("E2E_ISSUER", "http://dev-idp:9000")
-const PROJECT = env("E2E_COMPOSE_PROJECT", "sellvex-minimal")
+const PROJECT = env("E2E_COMPOSE_PROJECT", "dansp-minimal")
 const PG = env("E2E_POSTGRES_CONTAINER", `${PROJECT}-postgres-1`)
 
 export const PICKUP = { country: "BR", postal_code: "37500-014", region: "MG", locality: "Itajubá", line1: "Av. BPS, 1303", recipient: "Balcão da loja E2E" }
-const OPERATOR = { email: "operador.app.e2e@sellvex.local", password: "operador-app-e2e-123", name: "Operador App E2E" }
+const OPERATOR = { email: "operador.app.e2e@dansp.local", password: "operador-app-e2e-123", name: "Operador App E2E" }
 /* Uma conta de CDL por organização: o dev-idp prende a conta à
    organização em que nasceu e não a muda depois. Quando o prepare-stack
    escolhe outra loja (outra organização), a conta antiga daria "credential
    bound to another organization" e a CDL não leria o entregador. */
-const cdlFor = (org: string) => ({ email: `cdl.app.e2e+${org.slice(-12)}@sellvex.local`, password: "cdl-app-e2e-123", name: "Equipe Rede App E2E" })
+const cdlFor = (org: string) => ({ email: `cdl.app.e2e+${org.slice(-12)}@dansp.local`, password: "cdl-app-e2e-123", name: "Equipe Rede App E2E" })
 const REGIME = "e2e-app-por-corrida"
 const FLEET = "Frota E2E app entregas"
 
 const step = (t: string) => console.log(`• ${t}`)
 const claims = (jwt: string) => JSON.parse(Buffer.from(jwt.split(".")[1]!, "base64url").toString()) as Record<string, string>
-const psql = (sql: string) => execFileSync("docker", ["exec", PG, "psql", "-U", "sellvex", "-d", "sellvex", "-Atc", sql], { encoding: "utf8" }).trim()
+const psql = (sql: string) => execFileSync("docker", ["exec", PG, "psql", "-U", "dansp", "-d", "dansp", "-Atc", sql], { encoding: "utf8" }).trim()
 const q = (s: string) => s.replace(/'/g, "''")
 
 async function token(id: string, secret: string): Promise<string> {
   const r = await fetch(`${IDP}/token`, {
     method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams({ grant_type: "client_credentials", client_id: id, client_secret: secret, audience: "sellvex-api" }),
+    body: new URLSearchParams({ grant_type: "client_credentials", client_id: id, client_secret: secret, audience: "dansp-api" }),
   })
   const body = await r.json().catch(() => ({})) as { access_token?: string }
   if (!body.access_token) throw new Error(`o dev-idp não emite token para ${id} (HTTP ${r.status})`)
@@ -94,7 +94,7 @@ async function user(u: { email: string; password: string; name: string }, actorT
   })
   if (![200, 201, 409].includes(r.status)) throw new Error(`criar ${u.email}: HTTP ${r.status}`)
   const tok = await token(u.email, u.password)
-  if (claims(tok).sellvex_actor_type !== actorType) throw new Error(`${u.email} não é ${actorType}`)
+  if (claims(tok).dansp_actor_type !== actorType) throw new Error(`${u.email} não é ${actorType}`)
   return tok
 }
 
@@ -108,8 +108,8 @@ async function main() {
   const operatorTok = await user(OPERATOR, "platform_operator")
   const CDL = cdlFor(org)
   let cdlTok = await user(CDL, "store_member", org)
-  if (claims(cdlTok).sellvex_organization_id !== org) {
-    throw new Error(`${CDL.email} está presa à organização ${claims(cdlTok).sellvex_organization_id}, não a ${org}`)
+  if (claims(cdlTok).dansp_organization_id !== org) {
+    throw new Error(`${CDL.email} está presa à organização ${claims(cdlTok).dansp_organization_id}, não a ${org}`)
   }
   const seller = await token(state.seller.client, state.seller.secret)
 
@@ -198,7 +198,7 @@ export async function payCourier(setup: { org: string; cdl: { email: string; pas
     casam: nada de tirar de linha quem não foi o teste que criou. */
 export const TEST_COURIERS_WHERE = `(full_name in ('Entregador E2E', 'Entregador Cadastro E2E')
   or full_name like 'Rastreio Teste %' or full_name like 'Entregador Convidado %'
-  or subject like 'sellvex-simulator|%' or subject like '%|e2e-%')`
+  or subject like 'dansp-simulator|%' or subject like '%|e2e-%')`
 
 /** Tira da fila os entregadores de rodadas anteriores dos testes (um teste
     que falhou a meio deixa o seu online, e ele levaria a oferta). Só os de

@@ -4,8 +4,8 @@ name: chaos
 nodes:
   - role: control-plane
   - role: worker
-    labels: { sellvex.io/pool: app }
+    labels: { dansp.io/pool: app }
   - role: worker
-    labels: { sellvex.io/pool: app }
+    labels: { dansp.io/pool: app }
   - role: worker
-    labels: { sellvex.io/pool: app }
+    labels: { dansp.io/pool: app }

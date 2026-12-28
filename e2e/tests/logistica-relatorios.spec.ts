@@ -51,7 +51,7 @@ async function shot(page: Page, name: string) {
   await page.screenshot({ path: test.info().outputPath(`${name}.png`), fullPage: true })
 }
 async function token(client: string, secret: string): Promise<string> {
-  const r = await fetch(`${IDP}/token`, { method: "POST", body: new URLSearchParams({ grant_type: "client_credentials", client_id: client, client_secret: secret, audience: "sellvex-api" }) })
+  const r = await fetch(`${IDP}/token`, { method: "POST", body: new URLSearchParams({ grant_type: "client_credentials", client_id: client, client_secret: secret, audience: "dansp-api" }) })
   return ((await r.json()) as { access_token: string }).access_token
 }
 
@@ -65,7 +65,7 @@ test("lojista grava o endereço de retirada", async ({ page }) => {
   await page.getByRole("link", { name: /Cadastrar endereço|Alterar endereço/ }).click()
   await expect(page).toHaveURL(/\/store\/pickup-address$/)
   await expect(page.getByRole("heading", { name: "Endereço de retirada" })).toBeVisible()
-  const box = page.locator(".sx-address")
+  const box = page.locator(".ds-address")
   await box.getByLabel("CEP").fill("69005010")
   await box.getByRole("button", { name: "Buscar" }).click()
   await expect(box.getByLabel("Cidade")).toHaveValue("Manaus")

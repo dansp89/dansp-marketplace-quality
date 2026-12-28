@@ -1,6 +1,6 @@
 # Capacidade com k6 — custo unitário e efeito do tamanho da base (200 a 120 mil lojas)
 
-Data: 2026-11-25 · Stack local `sellvex-minimal` · Dados brutos resumidos em `reports/data/2026-11-25/` · Tabelas geradas por `bun k6/tabelas.ts` (nenhum número digitado à mão).
+Data: 2026-11-25 · Stack local `dansp-minimal` · Dados brutos resumidos em `reports/data/2026-11-25/` · Tabelas geradas por `bun k6/tabelas.ts` (nenhum número digitado à mão).
 
 **O que este relatório é:** custo unitário medido (CPU-ms, consultas, tempo de banco, WAL, bytes) por tipo de requisição e como ele muda com o tamanho da base, mais o ponto de quebra de cada cenário **nesta máquina**. **O que não é:** declaração de capacidade de produção. O gate de `08 §Gate de capacidade` continua fechado: notebook não é hardware alvo, não houve teste de falha, e os produtos por loja foram reduzidos.
 
@@ -15,8 +15,8 @@ Data: 2026-11-25 · Stack local `sellvex-minimal` · Dados brutos resumidos em `
 | benchmark de referência | sysbench cpu 1 thread **326,5 eventos/s**, 8 threads 1.962; sysbench memory 10.833 MiB/s; fio 4k randread 130 k IOPS, **4k randwrite 6,6 k IOPS (p99 25 ms)**, seq read 1.336 MB/s, **seq write 146 MB/s** |
 | rede | loopback (`--network host`), sem TLS, sem balanceador |
 | kernel / SO | Linux 6.8.0-149-generic, Ubuntu 22.04.5; Docker 29.4.2; PostgreSQL 18.6; Go 1.26.8 |
-| limites de serviço | sem limite de CPU/memória; durante a medição os contêineres `sellvex-minimal-*` presos aos núcleos 0-5 (`docker update --cpuset-cpus`) e o k6 aos núcleos 6-7; Postgres padrão (shared_buffers 128 MB, max_connections 100, synchronous_commit on) + `pg_stat_statements` |
-| dataset | 29 lojas do `sellvex marketplace --local` + lojas de carga clonadas de 5 lojas-molde (média **19,2 produtos/loja**, ~3 variantes/produto): 200, 2.000, 20.000 e 120.000 lojas (2,3 M produtos, 13,8 GB) |
+| limites de serviço | sem limite de CPU/memória; durante a medição os contêineres `dansp-minimal-*` presos aos núcleos 0-5 (`docker update --cpuset-cpus`) e o k6 aos núcleos 6-7; Postgres padrão (shared_buffers 128 MB, max_connections 100, synchronous_commit on) + `pg_stat_statements` |
+| dataset | 29 lojas do `dansp marketplace --local` + lojas de carga clonadas de 5 lojas-molde (média **19,2 produtos/loja**, ~3 variantes/produto): 200, 2.000, 20.000 e 120.000 lojas (2,3 M produtos, 13,8 GB) |
 | duração | 20 s por degrau; degraus sobem até quebrar |
 | padrão de chegada | aberto, `constant-arrival-rate`; 50 % do tráfego em 20 lojas quentes (Zipf), 50 % na cauda longa log-uniforme sobre todas as lojas |
 | RPS, p50/p95/p99, erro | tabelas abaixo, total e por endpoint |
@@ -31,7 +31,7 @@ Data: 2026-11-25 · Stack local `sellvex-minimal` · Dados brutos resumidos em `
 
 ### Gerador: um defeito encontrado e corrigido
 
-Na primeira passada de 120 mil lojas todo degrau saiu `gerador_saturado` já a 50 it/s: cada VU fazia `JSON.parse` do arquivo de 120 mil lojas na inicialização. Corrigido (só o `SharedArray` lê o arquivo; saturação por média de 3 s) e o degrau de 120 mil foi **refeito inteiro** — é o que está aqui. Os degraus de 2.000 e 20.000 foram medidos antes da correção: onde aparecem "(gerador saturou)" o degrau que quebrou foi reprovado por regra e o ponto de quebra informado é o **último degrau válido**, portanto um limite inferior. Os núcleos 6-7 do k6 também não ficaram livres de outros contêineres alheios à Sellvex que rodam na máquina.
+Na primeira passada de 120 mil lojas todo degrau saiu `gerador_saturado` já a 50 it/s: cada VU fazia `JSON.parse` do arquivo de 120 mil lojas na inicialização. Corrigido (só o `SharedArray` lê o arquivo; saturação por média de 3 s) e o degrau de 120 mil foi **refeito inteiro** — é o que está aqui. Os degraus de 2.000 e 20.000 foram medidos antes da correção: onde aparecem "(gerador saturou)" o degrau que quebrou foi reprovado por regra e o ponto de quebra informado é o **último degrau válido**, portanto um limite inferior. Os núcleos 6-7 do k6 também não ficaram livres de outros contêineres alheios à DanSP que rodam na máquina.
 
 ## Achados principais
 
@@ -414,7 +414,7 @@ Cada instância abre um pool de **10 conexões** (commerce, transaction, worker)
 
 ## Calculadora de servidores
 
-`capacity-model/calculadora.ts` lê `reports/data/2026-11-25/`, interpola o custo por requisição em log(lojas) entre os degraus medidos e calcula app, worker, banco (vCPU, RAM, disco, IOPS, conexões), cache e células, com utilização-alvo de 60 %. Custo mensal é opcional (`--custo`), só AWS sa-east-1, lendo os preços de `sellvex-marketplace-budget/fontes.md` (o budget não foi editado). `--sysbench-alvo <eventos/s 1 thread>` converte o CPU-ms para o servidor alvo pela razão com 326,5. `--enxuto`: mínimo 1 nó de app, balanceador ×2, worker mínimo 1, tamanhos 2/4/8/16 vCPU com 4 GB/vCPU, banco pela mesma escada até 16/64; `--fracao-quente` (enxuto 0,25) é premissa, não medida.
+`capacity-model/calculadora.ts` lê `reports/data/2026-11-25/`, interpola o custo por requisição em log(lojas) entre os degraus medidos e calcula app, worker, banco (vCPU, RAM, disco, IOPS, conexões), cache e células, com utilização-alvo de 60 %. Custo mensal é opcional (`--custo`), só AWS sa-east-1, lendo os preços de `dansp-marketplace-budget/fontes.md` (o budget não foi editado). `--sysbench-alvo <eventos/s 1 thread>` converte o CPU-ms para o servidor alvo pela razão com 326,5. `--enxuto`: mínimo 1 nó de app, balanceador ×2, worker mínimo 1, tamanhos 2/4/8/16 vCPU com 4 GB/vCPU, banco pela mesma escada até 16/64; `--fracao-quente` (enxuto 0,25) é premissa, não medida.
 
 Premissas (não medidas; trocáveis por flag): 1 visita = 1 vitrine + 2 páginas de produto + 0,3 busca; 40 req de painel por loja/dia; 20 entregas por entregador/dia e posição a cada 10 s; pedidos retidos 365 dias; pico = média diária × fator.
 
@@ -506,7 +506,7 @@ O custo AWS escala linearmente o preço de m7g.large/db.m7g.large Multi-AZ, Valk
 
 ## Limitações
 
-- **Notebook ≠ hardware alvo**: CPU de notebook limitada a 2,5 GHz, disco de consumo a ~90 % de ocupação, k6 e stack dividindo a mesma máquina (separados por núcleo, não por host), contêineres alheios à Sellvex rodando ao mesmo tempo. Os pontos de quebra são desta máquina; o que se transporta é o custo unitário, convertido pelo sysbench.
+- **Notebook ≠ hardware alvo**: CPU de notebook limitada a 2,5 GHz, disco de consumo a ~90 % de ocupação, k6 e stack dividindo a mesma máquina (separados por núcleo, não por host), contêineres alheios à DanSP rodando ao mesmo tempo. Os pontos de quebra são desta máquina; o que se transporta é o custo unitário, convertido pelo sysbench.
 - **Produtos reduzidos**: 19,2 produtos/loja em vez de 1.000. Operações que varrem o catálogo da loja ou do marketplace (busca, listagens) vão custar mais com 1.000; a extrapolação de bytes é linear e não captura isso.
 - **Lojas clonadas**: títulos se repetem entre lojas (5 moldes), o que favorece o cache e torna a busca mais "cheia" que um catálogo real.
 - **Mix de tráfego, fator de pico, visitas e pedidos por loja são premissas**, não medição de produção.
@@ -519,7 +519,7 @@ O custo AWS escala linearmente o preço de m7g.large/db.m7g.large Multi-AZ, Valk
 ## Como reproduzir
 
 ```sh
-cd sellvex-marketplace-quality
+cd dansp-marketplace-quality
 bun datasets/carga/seed.ts 2000          # converge para o total (200, 2000, 20000, 120000)
 bun k6/preparar.ts                       # lojistas e entregadores de carga no dev-idp, módulos e estoque
 bun k6/medir.ts 2000                     # todos os cenários; ou: bun k6/medir.ts 2000 busca checkout

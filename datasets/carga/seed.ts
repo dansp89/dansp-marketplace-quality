@@ -9,7 +9,7 @@
  *
  * Converge: roda de novo com o mesmo total e não faz nada; com um total
  * maior acrescenta só a diferença. Lojas-molde: as cinco lojas do
- * `sellvex marketplace --local` com 17 a 24 produtos (média 19,2) — a
+ * `dansp marketplace --local` com 17 a 24 produtos (média 19,2) — a
  * redução em relação aos 1.000 produtos/loja da meta está no relatório.
  *
  * Grava direto no Postgres local (a API levaria horas para 120 mil lojas),
@@ -21,12 +21,12 @@ import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
 
 const here = dirname(fileURLToPath(import.meta.url))
-const PG = process.env.CARGA_POSTGRES_CONTAINER || `${process.env.CARGA_COMPOSE_PROJECT || "sellvex-minimal"}-postgres-1`
+const PG = process.env.CARGA_POSTGRES_CONTAINER || `${process.env.CARGA_COMPOSE_PROJECT || "dansp-minimal"}-postgres-1`
 const MOLDES = ["Lar Bonito", "Trilha Viva", "SomDireto", "Cozinha Boa", "Brincar"]
 const LOTE = Number(process.env.CARGA_LOTE || 1000)
 
 export function psql(sql: string, input?: string): string {
-  const args = ["exec", "-i", PG, "psql", "-U", "sellvex", "-d", "sellvex", "-v", "ON_ERROR_STOP=1", "-Atq"]
+  const args = ["exec", "-i", PG, "psql", "-U", "dansp", "-d", "dansp", "-v", "ON_ERROR_STOP=1", "-Atq"]
   if (!input) args.push("-c", sql)
   return execFileSync("docker", args, { encoding: "utf8", input: input ?? "", maxBuffer: 256 << 20 }).trim()
 }
@@ -68,7 +68,7 @@ function main() {
 
   psql("", readFileSync(join(here, "clone.sql"), "utf8"))
   const ids = MOLDES.map((n) => psql(`select id from stores.stores where name='${n}' and id not in (select store_id from carga.lojas)`))
-  if (ids.some((x) => !/^[0-9a-f-]{36}$/.test(x))) throw new Error(`loja-molde ausente: ${MOLDES.join(", ")} (rode sellvex marketplace --local)`)
+  if (ids.some((x) => !/^[0-9a-f-]{36}$/.test(x))) throw new Error(`loja-molde ausente: ${MOLDES.join(", ")} (rode dansp marketplace --local)`)
   psql(`insert into carga.moldes (pos, store_id) values ${ids.map((id, i) => `(${i}, '${id}')`).join(",")} on conflict (pos) do update set store_id=excluded.store_id`)
 
   const antes = Number(psql("select coalesce(max(seq), 0) from carga.lojas"))
@@ -108,7 +108,7 @@ function main() {
     produtos_em_lojas_de_carga: Number(psql("select count(*) from catalog.products p join carga.lojas l on l.store_id = p.store_id")),
     segundos_de_semeadura: Number(segundos.toFixed(1)),
     lojas_por_segundo: feitas ? Number((feitas / segundos).toFixed(1)) : null,
-    banco_bytes: Number(psql("select pg_database_size('sellvex')")),
+    banco_bytes: Number(psql("select pg_database_size('dansp')")),
     tabelas_bytes: tamanhos(),
     medido_em: new Date().toISOString(),
   }

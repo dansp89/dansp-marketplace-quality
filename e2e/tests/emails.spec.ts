@@ -23,7 +23,7 @@ async function shot(page: Page, name: string) {
 }
 
 test("recuperação de senha pelo link do e-mail", async ({ page }) => {
-  const email = `rec.${stamp}@e2e.sellvex.local`
+  const email = `rec.${stamp}@e2e.dansp.local`
   const old = `antiga-${stamp}`
   const fresh = `nova-${stamp}`
   const r = await fetch(`${CONTROL}/v1/customers/signup`, {
@@ -62,14 +62,14 @@ test("recuperação de senha pelo link do e-mail", async ({ page }) => {
 })
 
 test("newsletter: inscrição pendente até o link do e-mail", async ({ page }) => {
-  const email = `news.${stamp}@e2e.sellvex.local`
+  const email = `news.${stamp}@e2e.dansp.local`
   await page.goto("/")
-  await page.evaluate(() => localStorage.removeItem("sx-newsletter"))
+  await page.evaluate(() => localStorage.removeItem("ds-newsletter"))
   await page.reload()
-  const band = page.locator(".sx-news")
+  const band = page.locator(".ds-news")
   await band.scrollIntoViewIfNeeded()
   await band.getByRole("textbox", { name: "Seu e-mail" }).fill(email)
-  const consent = band.locator(".sx-news__consent")
+  const consent = band.locator(".ds-news__consent")
   if (await consent.count()) await consent.click()
   await band.getByRole("button").click()
   await expect(band.getByRole("status")).toContainText(`Enviamos um link para ${email}`)

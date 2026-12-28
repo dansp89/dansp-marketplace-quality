@@ -90,7 +90,7 @@ test("navegar, comprar com Pix e ver o pedido", async ({ page }, info) => {
   })
 
   const orderId = await page.evaluate(() => {
-    const raw = localStorage.getItem("sx-last-purchase")
+    const raw = localStorage.getItem("ds-last-purchase")
     const p = raw ? JSON.parse(raw) as { stores: { orderId?: string }[] } : null
     return p?.stores.find((s) => s.orderId)?.orderId ?? ""
   })

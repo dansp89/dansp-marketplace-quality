@@ -20,14 +20,14 @@ const TRANSACTION = process.env.E2E_TRANSACTION || "http://localhost:8083"
 
 
 const stamp = Date.now().toString(36)
-const person = { name: "Clara Compradora", email: `clara.${stamp}@e2e.sellvex.local`, password: `senha-e2e-${stamp}` }
+const person = { name: "Clara Compradora", email: `clara.${stamp}@e2e.dansp.local`, password: `senha-e2e-${stamp}` }
 
 async function shot(page: Page, name: string) {
   await page.screenshot({ path: test.info().outputPath(`${name}.png`), fullPage: false })
 }
 
 async function sellerToken(): Promise<string> {
-  const r = await fetch(`${IDP}/token`, { method: "POST", body: new URLSearchParams({ grant_type: "client_credentials", client_id: seller.client, client_secret: seller.secret, audience: "sellvex-api" }) })
+  const r = await fetch(`${IDP}/token`, { method: "POST", body: new URLSearchParams({ grant_type: "client_credentials", client_id: seller.client, client_secret: seller.secret, audience: "dansp-api" }) })
   return ((await r.json()) as { access_token: string }).access_token
 }
 async function api(method: string, url: string, tok: string, body?: unknown): Promise<any> {
@@ -172,7 +172,7 @@ test("cadastro → entrar → endereço → checkout reivindicado com frete → 
     const cents = (t: string) => Number(t.replace(/[^\d,]/g, "").replace(",", "."))
     const money = (t: string) => Math.round(cents(t) * 100)
     reviewTotal = money(await prepared.getByTestId("store-total").innerText())
-    const freight = money(await prepared.getByTestId("shipping-quote").locator(".sx-shipping__price").first().innerText())
+    const freight = money(await prepared.getByTestId("shipping-quote").locator(".ds-shipping__price").first().innerText())
     itemsTotal = reviewTotal - freight
     expect(freight, "frete da entrega local").toBeGreaterThan(0)
     await page.getByRole("button", { name: "Confirmar pedido" }).click()
@@ -182,7 +182,7 @@ test("cadastro → entrar → endereço → checkout reivindicado com frete → 
   })
 
   const marketplaceOrderId = await page.evaluate(() => {
-    const raw = localStorage.getItem("sx-last-purchase")
+    const raw = localStorage.getItem("ds-last-purchase")
     const p = raw ? JSON.parse(raw) as { stores: { orderId?: string }[] } : null
     return p?.stores.find((s) => s.orderId)?.orderId ?? ""
   })
@@ -190,7 +190,7 @@ test("cadastro → entrar → endereço → checkout reivindicado com frete → 
 
   await test.step("o frete escolhido foi somado no total do checkout", async () => {
     const co = await page.evaluate(() => {
-      const raw = localStorage.getItem("sx-last-purchase")
+      const raw = localStorage.getItem("ds-last-purchase")
       const p = raw ? JSON.parse(raw) as { stores: { storeId: string; checkoutId: string }[] } : null
       return p?.stores.find((s) => s.checkoutId) ?? null
     })
@@ -215,7 +215,7 @@ test("cadastro → entrar → endereço → checkout reivindicado com frete → 
     await expect(table).toBeVisible()
     await expect(table).toContainText("Aguardando pagamento")
     /* A lista vem de /v1/my-purchases: limpar o aparelho não a esvazia. */
-    await page.evaluate(() => { localStorage.removeItem("sx-purchases"); localStorage.removeItem("sx-last-purchase") })
+    await page.evaluate(() => { localStorage.removeItem("ds-purchases"); localStorage.removeItem("ds-last-purchase") })
     await page.reload()
     await expect(page.getByTestId("my-orders")).toContainText("Aguardando pagamento")
     await shot(page, "07-minhas-compras")

@@ -9,12 +9,12 @@ const env = (k: string, d: string) => process.env[k] || d
 const COMMERCE = env("E2E_COMMERCE", "http://localhost:8082")
 const TRANSACTION = env("E2E_TRANSACTION", "http://localhost:8083")
 const IDP = env("E2E_IDP", "http://localhost:9000")
-const PG = env("E2E_POSTGRES_CONTAINER", `${env("E2E_COMPOSE_PROJECT", "sellvex-minimal")}-postgres-1`)
+const PG = env("E2E_POSTGRES_CONTAINER", `${env("E2E_COMPOSE_PROJECT", "dansp-minimal")}-postgres-1`)
 
-export const psql = (sql: string) => execFileSync("docker", ["exec", PG, "psql", "-U", "sellvex", "-d", "sellvex", "-Atc", sql], { encoding: "utf8" }).trim()
+export const psql = (sql: string) => execFileSync("docker", ["exec", PG, "psql", "-U", "dansp", "-d", "dansp", "-Atc", sql], { encoding: "utf8" }).trim()
 
 export async function token(client: string, secret: string): Promise<string> {
-  const r = await fetch(`${IDP}/token`, { method: "POST", body: new URLSearchParams({ grant_type: "client_credentials", client_id: client, client_secret: secret, audience: "sellvex-api" }) })
+  const r = await fetch(`${IDP}/token`, { method: "POST", body: new URLSearchParams({ grant_type: "client_credentials", client_id: client, client_secret: secret, audience: "dansp-api" }) })
   const t = ((await r.json().catch(() => ({}))) as { access_token?: string }).access_token
   if (!t) throw new Error(`sem token para ${client}: HTTP ${r.status}`)
   return t

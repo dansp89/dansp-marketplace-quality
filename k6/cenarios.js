@@ -80,7 +80,7 @@ const escrita = (n, tok) => ({
 const leituraAuth = (n, tok) => ({ tags: { name: n }, headers: { authorization: `Bearer ${tok}` } })
 
 function tokenDe(id) {
-  const r = http.post(`${IDP}/token`, { grant_type: "client_credentials", client_id: id, client_secret: D.segredo, audience: "sellvex-api" }, nome("token"))
+  const r = http.post(`${IDP}/token`, { grant_type: "client_credentials", client_id: id, client_secret: D.segredo, audience: "dansp-api" }, nome("token"))
   if (r.status !== 200) fail(`token ${id}: ${r.status}`)
   return r.json("access_token")
 }

@@ -116,7 +116,7 @@ test("o entregador se cadastra pelo link e fica pendente", async () => {
   expect(pub.json.name).toBe(name)
   const signup = await call("POST", `${CONTROL}/v1/couriers/signup`, null, { name, email, password, terms_version: "entregador-v1", invite_token: inviteToken })
   expect(signup.status, JSON.stringify(signup.json)).toBe(201)
-  const r = await fetch(`${IDP}/token`, { method: "POST", headers: { authorization: "Basic " + btoa(`${email}:${password}`) }, body: new URLSearchParams({ grant_type: "client_credentials", audience: "sellvex-api" }) })
+  const r = await fetch(`${IDP}/token`, { method: "POST", headers: { authorization: "Basic " + btoa(`${email}:${password}`) }, body: new URLSearchParams({ grant_type: "client_credentials", audience: "dansp-api" }) })
   const tok = ((await r.json()) as { access_token: string }).access_token
   const me = await call("PUT", `${TRANSACTION}/v1/courier/me`, tok, { name, phone: "+5535999990199", tax_id: "52998224725", vehicle: "motorcycle" })
   expect(me.status, JSON.stringify(me.json)).toBe(200)

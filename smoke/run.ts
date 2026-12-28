@@ -3,15 +3,15 @@
 // pedido, conta nem dado.
 //
 //   bun smoke/run.ts                                   tudo (kubectl + domínios)
-//   SMOKE_ZONE=sellvex.com.br bun smoke/run.ts --public   só por fora
+//   SMOKE_ZONE=dansp.com.br bun smoke/run.ts --public   só por fora
 //   bun smoke/run.ts --cluster                           só por dentro
 //
 // Por dentro usa o contexto atual do kubectl (o kubeconfig do cluster).
-// Por fora usa os domínios públicos de SMOKE_ZONE (padrão sellvex.com.br).
+// Por fora usa os domínios públicos de SMOKE_ZONE (padrão dansp.com.br).
 // Sai com código 1 se algum item obrigatório falhar.
 import { $ } from "bun";
 
-const zone = process.env.SMOKE_ZONE ?? "sellvex.com.br";
+const zone = process.env.SMOKE_ZONE ?? "dansp.com.br";
 const cell = process.env.SMOKE_CELL ?? "cell-br-001";
 const args = new Set(process.argv.slice(2));
 const doCluster = !args.has("--public");
@@ -89,10 +89,10 @@ async function cluster() {
     return "amr e segredos aplicados";
   });
   await check("segurança", "Kyverno exigindo assinatura das imagens", async () => {
-    const p = await kjson("get", "imagevalidatingpolicy", "sellvex-signed-images");
+    const p = await kjson("get", "imagevalidatingpolicy", "dansp-signed-images");
     const ready = (p.status?.conditions ?? []).some((c: any) => c.status === "True");
     if (!ready) fail("política não pronta");
-    return "sellvex-signed-images pronta";
+    return "dansp-signed-images pronta";
   });
   await check("segurança", "segredos sincronizados (External Secrets)", async () => {
     const e = await kjson("get", "externalsecrets", "-A");
@@ -112,10 +112,10 @@ async function cluster() {
     return want.map((x: any) => x.metadata.name).join(", ");
   });
   await check("observabilidade", "métricas do core chegando", async () => {
-    const query = "count(sellvex_http_server_request_duration_seconds_count)";
+    const query = "count(dansp_http_server_request_duration_seconds_count)";
     const r = await $`kubectl -n observability exec sts/prometheus-kube-prometheus-stack-prometheus -c prometheus -- promtool query instant http://localhost:9090 ${query}`.quiet().nothrow();
     const out = r.stdout.toString();
-    if (r.exitCode !== 0 || !/=>\s*\d/.test(out)) fail("nenhuma série sellvex_* (coletor OTel? OTEL_EXPORTER_OTLP_ENDPOINT?)");
+    if (r.exitCode !== 0 || !/=>\s*\d/.test(out)) fail("nenhuma série dansp_* (coletor OTel? OTEL_EXPORTER_OTLP_ENDPOINT?)");
     return out.trim().split("=>")[1]!.trim().split(" ")[0] + " séries";
   });
   await check("observabilidade", "alertas disparando agora (além do Watchdog)", async () => {
@@ -161,14 +161,14 @@ async function publicChecks() {
     return need.length + " cabeçalhos";
   });
   await check("acesso", "Keycloak publica o realm (OIDC)", async () => {
-    const r = await get(`https://id.${zone}/realms/sellvex/.well-known/openid-configuration`);
+    const r = await get(`https://id.${zone}/realms/dansp/.well-known/openid-configuration`);
     const d = r.status === 200 ? await r.json() as { issuer: string } : null;
-    if (!d || d.issuer !== `https://id.${zone}/realms/sellvex`) fail(`HTTP ${r.status} issuer ${d?.issuer}`);
+    if (!d || d.issuer !== `https://id.${zone}/realms/dansp`) fail(`HTTP ${r.status} issuer ${d?.issuer}`);
     return d.issuer;
   });
   await check("segurança", "console de admin do Keycloak NÃO exposto", async () => {
     const r = await get(`https://id.${zone}/admin/master/console/`);
-    if (r.status === 200) fail("o console de admin responde de fora: rota só /realms/sellvex e /resources");
+    if (r.status === 200) fail("o console de admin responde de fora: rota só /realms/dansp e /resources");
     return `HTTP ${r.status}`;
   });
   await check("segurança", "API exige login", async () => {

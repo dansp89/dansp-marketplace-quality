@@ -8,7 +8,7 @@
  * 3. Cria o comprador no dev-idp (actor_type customer). Não há cadastro
  *    público de comprador na plataforma; em local, o emissor de
  *    desenvolvimento é quem cria logins.
- * 4. Cria o cliente do lojista com `sellvex_store_id` da loja escolhida.
+ * 4. Cria o cliente do lojista com `dansp_store_id` da loja escolhida.
  *    O id muda a cada semeadura, então não pode estar fixo no arquivo do
  *    core: uma cópia em .tmp/ é montada no dev-idp por um override do
  *    compose (o repositório do core não é tocado).
@@ -39,11 +39,11 @@ const TRANSACTION = env("E2E_TRANSACTION", "http://localhost:8083")
 const IDP = env("E2E_IDP", "http://localhost:9000")
 const IDP_ADMIN_SECRET = env("E2E_IDP_ADMIN_SECRET", "local-devidp-admin-secret")
 const ISSUER = env("E2E_ISSUER", "http://dev-idp:9000")
-const CORE_COMPOSE = env("E2E_CORE_COMPOSE", resolve(root, "../../sellvex-marketplace-core/deploy/compose/compose.yaml"))
-const PROJECT = env("E2E_COMPOSE_PROJECT", "sellvex-minimal")
+const CORE_COMPOSE = env("E2E_CORE_COMPOSE", resolve(root, "../../dansp-marketplace-core/deploy/compose/compose.yaml"))
+const PROJECT = env("E2E_COMPOSE_PROJECT", "dansp-minimal")
 const PG = env("E2E_POSTGRES_CONTAINER", `${PROJECT}-postgres-1`)
 
-const BUYER = { email: "comprador.e2e@sellvex.local", password: "compra-e2e-123", name: "Comprador E2E" }
+const BUYER = { email: "comprador.e2e@dansp.local", password: "compra-e2e-123", name: "Comprador E2E" }
 const SELLER = { client: "e2e-lojista", secret: "e2e-lojista-local-only" }
 
 const uuid = /^[0-9a-f-]{36}$/
@@ -60,7 +60,7 @@ async function token(id: string, secret: string): Promise<string | null> {
   const r = await json<{ access_token?: string }>(`${IDP}/token`, {
     method: "POST",
     headers: { "content-type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams({ grant_type: "client_credentials", client_id: id, client_secret: secret, audience: "sellvex-api" }),
+    body: new URLSearchParams({ grant_type: "client_credentials", client_id: id, client_secret: secret, audience: "dansp-api" }),
   })
   return r.body?.access_token ?? null
 }
@@ -68,7 +68,7 @@ async function token(id: string, secret: string): Promise<string | null> {
 const claims = (jwt: string) => JSON.parse(Buffer.from(jwt.split(".")[1]!, "base64url").toString()) as Record<string, string>
 
 function psql(sql: string): string {
-  return execFileSync("docker", ["exec", PG, "psql", "-U", "sellvex", "-d", "sellvex", "-Atc", sql], { encoding: "utf8" }).trim()
+  return execFileSync("docker", ["exec", PG, "psql", "-U", "dansp", "-d", "dansp", "-Atc", sql], { encoding: "utf8" }).trim()
 }
 
 async function main() {
@@ -81,7 +81,7 @@ async function main() {
 
   step("loja")
   const shops = await json<{ items: { id: string; name: string }[] }>(`${COMMERCE}/v1/storefronts?limit=100`)
-  if (!shops.body?.items?.length) throw new Error("a vitrine está vazia: rode `sellvex marketplace --local --reason ...`")
+  if (!shops.body?.items?.length) throw new Error("a vitrine está vazia: rode `dansp marketplace --local --reason ...`")
   let store = shops.body.items.find((s) => s.id === process.env.E2E_STORE_ID)
   if (!store) {
     for (const s of shops.body.items) {
@@ -102,11 +102,11 @@ async function main() {
   })
   if (created.status !== 201 && created.status !== 200 && created.status !== 409) throw new Error(`criar comprador: HTTP ${created.status}`)
   const buyerToken = await token(BUYER.email, BUYER.password)
-  if (!buyerToken || claims(buyerToken).sellvex_actor_type !== "customer") throw new Error("o comprador não recebe token de customer")
+  if (!buyerToken || claims(buyerToken).dansp_actor_type !== "customer") throw new Error("o comprador não recebe token de customer")
 
   step("lojista")
   let sellerToken = await token(SELLER.client, SELLER.secret)
-  if (!sellerToken || claims(sellerToken).sellvex_store_id !== store.id) {
+  if (!sellerToken || claims(sellerToken).dansp_store_id !== store.id) {
     const base = JSON.parse(readFileSync(join(dirname(CORE_COMPOSE), "dev-idp-clients.json"), "utf8")) as { id: string }[]
     const clients = [...base.filter((c) => c.id !== SELLER.client), {
       id: SELLER.client, secret: SELLER.secret, subject: SELLER.client, actor_type: "store_member", scopes: [],
@@ -115,14 +115,14 @@ async function main() {
     writeFileSync(join(tmp, "dev-idp-clients.json"), JSON.stringify(clients, null, 2))
     writeFileSync(join(tmp, "compose.override.yaml"), [
       "services:", "  dev-idp:", "    volumes:",
-      `      - ${join(tmp, "dev-idp-clients.json")}:/etc/sellvex/clients.json:ro`,
-      "      - devidp-data:/var/lib/sellvex/devidp", "",
+      `      - ${join(tmp, "dev-idp-clients.json")}:/etc/dansp/clients.json:ro`,
+      "      - devidp-data:/var/lib/dansp/devidp", "",
     ].join("\n"))
     execFileSync("docker", ["compose", "-p", PROJECT, "-f", CORE_COMPOSE, "-f", join(tmp, "compose.override.yaml"), "up", "-d", "--no-build", "dev-idp"], {
       stdio: "inherit",
-      env: { SELLVEX_POSTGRES_PORT: "55432", SELLVEX_VALKEY_PORT: "56379", SELLVEX_WORKER_PORT: "58081", ...process.env },
+      env: { DANSP_POSTGRES_PORT: "55432", DANSP_VALKEY_PORT: "56379", DANSP_WORKER_PORT: "58081", ...process.env },
     })
-    for (let i = 0; i < 30 && !(sellerToken && claims(sellerToken).sellvex_store_id === store.id); i++) {
+    for (let i = 0; i < 30 && !(sellerToken && claims(sellerToken).dansp_store_id === store.id); i++) {
       await new Promise((r) => setTimeout(r, 500))
       sellerToken = await token(SELLER.client, SELLER.secret).catch(() => null)
     }

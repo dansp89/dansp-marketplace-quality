@@ -9,7 +9,7 @@ import { offlinePreviousRuns } from "../scripts/prepare-entregas"
 
 /* Entregadores simulados (FR-COUR-005), com a stack de verdade:
  *
- *   recria o worker com SELLVEX_COURIER_SIMULATOR=on para a CDL da loja →
+ *   recria o worker com DANSP_COURIER_SIMULATOR=on para a CDL da loja →
  *   /v1/health/config do worker diz ligado → um comprador compra com
  *   entrega local, a loja confirma o Pix, reserva a entrega e marca pronto
  *   (API) → sem ninguém tocar em nada, um entregador simulado aceita, coleta
@@ -29,8 +29,8 @@ const { seller } = state()
 const COMMERCE = env("E2E_COMMERCE", "http://localhost:8082")
 const TRANSACTION = env("E2E_TRANSACTION", "http://localhost:8083")
 const ADMIN = env("E2E_ADMIN_URL", "http://localhost:5300")
-const PROJECT = env("E2E_COMPOSE_PROJECT", "sellvex-minimal")
-const CORE_COMPOSE = env("E2E_CORE_COMPOSE", resolve(here, "../../../sellvex-marketplace-core/deploy/compose/compose.yaml"))
+const PROJECT = env("E2E_COMPOSE_PROJECT", "dansp-minimal")
+const CORE_COMPOSE = env("E2E_CORE_COMPOSE", resolve(here, "../../../dansp-marketplace-core/deploy/compose/compose.yaml"))
 const S = `/v1/stores/${E.store}`
 const F = `/v1/storefronts/${E.store}`
 
@@ -46,13 +46,13 @@ function worker(on: boolean, port: string) {
     stdio: "inherit",
     env: {
       ...process.env,
-      SELLVEX_POSTGRES_PORT: env("SELLVEX_POSTGRES_PORT", "55432"),
-      SELLVEX_WORKER_PORT: port,
-      SELLVEX_COURIER_SIMULATOR: on ? "on" : "off",
-      SELLVEX_COURIER_SIMULATOR_ORG: on ? E.org : "",
-      SELLVEX_COURIER_SIMULATOR_COUNT: "2",
-      SELLVEX_COURIER_SIMULATOR_SPEED: "10",
-      SELLVEX_COURIER_SIMULATOR_FAILURE_RATE: "0",
+      DANSP_POSTGRES_PORT: env("DANSP_POSTGRES_PORT", "55432"),
+      DANSP_WORKER_PORT: port,
+      DANSP_COURIER_SIMULATOR: on ? "on" : "off",
+      DANSP_COURIER_SIMULATOR_ORG: on ? E.org : "",
+      DANSP_COURIER_SIMULATOR_COUNT: "2",
+      DANSP_COURIER_SIMULATOR_SPEED: "10",
+      DANSP_COURIER_SIMULATOR_FAILURE_RATE: "0",
     },
   })
 }
@@ -90,7 +90,7 @@ async function readyLocalOrder(sellerTok: string): Promise<Task> {
   await api("PUT", `${COMMERCE}${F}/carts/${cart.id}/items/${E.variant.id}`, "", { quantity: 1 })
   const checkout = await api<{ id: string }>("POST", `${TRANSACTION}${F}/checkouts`, "", {
     cart_id: cart.id, payment_method_token: "manual:pix",
-    delivery: { contact: { name: "Cliente Simulador", phone: "+5535988886666", email: `sim.${Date.now()}@sellvex.local` }, address: address("Cliente Simulador") },
+    delivery: { contact: { name: "Cliente Simulador", phone: "+5535988886666", email: `sim.${Date.now()}@dansp.local` }, address: address("Cliente Simulador") },
   })
   await until("o checkout aguardar o Pix", async () => (await api<{ status: string }>("GET", `${TRANSACTION}${F}/checkouts/${checkout.id}`, "")).status === "payment_pending")
   const manual = await api<{ items: { payment_id: string; amount: number; status: string }[] }>("GET", `${TRANSACTION}${S}/manual-payments`, sellerTok)

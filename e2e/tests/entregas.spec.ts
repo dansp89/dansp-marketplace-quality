@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url"
 import { state } from "./state"
 import { approveCourier, payCourier, offlinePreviousRuns } from "../scripts/prepare-entregas"
 
-/* O entregador no app Sellvex Log, do cadastro ao repasse, com um
+/* O entregador no app DanSP Log, do cadastro ao repasse, com um
  * pedido de verdade:
  *
  *   cria a conta pela tela (cadastro público) → completa o perfil → envia
@@ -30,7 +30,7 @@ const setup = JSON.parse(readFileSync(join(tmp, "entregas.json"), "utf8")) as {
   pickup: { line1: string; recipient: string }; variant: { id: string }
 }
 const RUN = Date.now().toString(36)
-const courier = { name: "Entregador Cadastro E2E", email: `entregador.${RUN}@sellvex.local`, password: `entrega-${RUN}-e2e`, phone: "35999990777", cpf: "52998224725" }
+const courier = { name: "Entregador Cadastro E2E", email: `entregador.${RUN}@dansp.local`, password: `entrega-${RUN}-e2e`, phone: "35999990777", cpf: "52998224725" }
 const BUYER_PHONE = "+5535988887777"
 /* Um PNG de 1×1: o que a câmera do navegador (seletor de arquivo) devolve. */
 const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64")
@@ -44,7 +44,7 @@ const F = `/v1/storefronts/${setup.store}`
 
 async function token(id: string, secret: string) {
   const r = await fetch(`${IDP}/token`, { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams({ grant_type: "client_credentials", client_id: id, client_secret: secret, audience: "sellvex-api" }) })
+    body: new URLSearchParams({ grant_type: "client_credentials", client_id: id, client_secret: secret, audience: "dansp-api" }) })
   return ((await r.json()) as { access_token: string }).access_token
 }
 
@@ -82,7 +82,7 @@ async function placeLocalDeliveryOrder(sellerTok: string): Promise<Task> {
   await api("PUT", `${COMMERCE}${F}/carts/${cart.id}/items/${setup.variant.id}`, "", { quantity: 1 })
   let checkout = await api<{ id: string; status: string; order_id?: string }>("POST", `${TRANSACTION}${F}/checkouts`, "", {
     cart_id: cart.id, payment_method_token: "manual:pix",
-    delivery: { contact: { name: "Bia Comprador", phone: BUYER_PHONE, email: `bia.${RUN}@sellvex.local` }, address: address("Bia Comprador") },
+    delivery: { contact: { name: "Bia Comprador", phone: BUYER_PHONE, email: `bia.${RUN}@dansp.local` }, address: address("Bia Comprador") },
   })
   checkout = await until("o checkout aguardar o Pix", async () => {
     const c = await api<typeof checkout>("GET", `${TRANSACTION}${F}/checkouts/${checkout.id}`, "")
@@ -328,7 +328,7 @@ test("entregador: cadastro, upload da CNH, oferta real, coleta por QR, telefone 
     await page.goto("/")
     await page.getByTestId("online-pause").click()
     await expect(page.getByTestId("online-toggle")).toContainText("Offline")
-    await page.evaluate(() => localStorage.setItem("sx-theme", "dark"))
+    await page.evaluate(() => localStorage.setItem("ds-theme", "dark"))
     await page.reload()
     await expect(page.getByTestId("online-toggle")).toContainText("Offline")
     await shot(page, "10-escuro-offline")

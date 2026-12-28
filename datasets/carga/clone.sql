@@ -1,5 +1,5 @@
 -- Clonagem de lojas de carga a partir de lojas-molde que a própria
--- aplicação criou (comando `sellvex marketplace --local`). Cada loja nova é
+-- aplicação criou (comando `dansp marketplace --local`). Cada loja nova é
 -- uma cópia linha a linha de uma loja-molde, com todo identificador
 -- remapeado para um uuidv7 novo: as invariantes que a API impõe (status,
 -- célula, placement, módulos, preço por lista, estoque = soma dos

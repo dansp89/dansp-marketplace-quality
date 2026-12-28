@@ -82,7 +82,7 @@ export function lojista(tokens) { if (Object.keys(tokens).length) return painel(
 export function setup() {
   const t = {}
   for (const q of D.quentes) {
-    const r = http.post(`${IDP}/token`, { grant_type: "client_credentials", client_id: q.seller, client_secret: D.segredo, audience: "sellvex-api" })
+    const r = http.post(`${IDP}/token`, { grant_type: "client_credentials", client_id: q.seller, client_secret: D.segredo, audience: "dansp-api" })
     if (r.status === 200) t[q.store] = r.json("access_token")
   }
   if (!Object.keys(t).length) console.warn("sem tokens de lojista: checkout sem baixa do Pix e painel desligado")

@@ -12,7 +12,7 @@
  * a rodada (até 3 por pedido): sem isso o checkout falha com
  * inventory.insufficient_stock. Mesma API de ajuste do prepare-stack.
  *
- * Clientes com e-mail `teste.pedido.*@sellvex.local`, para a limpeza achar
+ * Clientes com e-mail `teste.pedido.*@dansp.local`, para a limpeza achar
  * só o que este script criou. Pré-requisito: prepare-stack, prepare-logistics
  * e prepare-entregas. */
 import { readFileSync } from "node:fs"
@@ -97,7 +97,7 @@ async function one(sellerTok: string, n: number) {
   await api("PUT", `${COMMERCE}${F}/carts/${cart.id}/items/${E.variant.id}`, "", { quantity: qty })
   const checkout = await api<{ id: string }>("POST", `${TRANSACTION}${F}/checkouts`, "", {
     cart_id: cart.id, payment_method_token: "manual:pix",
-    delivery: { contact: { name, phone, email: `teste.pedido.${Date.now()}.${n}@sellvex.local` }, address: address(name) },
+    delivery: { contact: { name, phone, email: `teste.pedido.${Date.now()}.${n}@dansp.local` }, address: address(name) },
   })
   await until("o checkout aguardar o Pix", async () => (await api<{ status: string }>("GET", `${TRANSACTION}${F}/checkouts/${checkout.id}`, "")).status === "payment_pending")
   const manual = await api<{ items: { payment_id: string; amount: number; status: string }[] }>("GET", `${TRANSACTION}${S}/manual-payments`, sellerTok)

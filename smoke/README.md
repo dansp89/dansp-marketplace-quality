@@ -6,7 +6,7 @@ pé e funcionando junto. Só lê: não cria pedido, conta nem dado.
 ```sh
 # com o kubeconfig do cluster novo como contexto atual
 bun smoke/run.ts                                     # tudo
-SMOKE_ZONE=sellvex.com.br bun smoke/run.ts --public  # só pelos domínios
+SMOKE_ZONE=dansp.com.br bun smoke/run.ts --public  # só pelos domínios
 bun smoke/run.ts --cluster                           # só por dentro (kubectl)
 ```
 

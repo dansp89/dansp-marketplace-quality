@@ -7,7 +7,7 @@ import { linkFromMail, onBase, MAILPIT } from "./mailpit"
  *   conta criada pelo cadastro público (API) → na entrada, "Esqueci minha
  *   senha" → pede o link (a tela diz o mesmo com ou sem conta) → o e-mail
  *   chega ao Mailpit com o link do app do entregador
- *   (SELLVEX_COURIER_PASSWORD_RECOVERY_URL) → abre o link no app → senha
+ *   (DANSP_COURIER_PASSWORD_RECOVERY_URL) → abre o link no app → senha
  *   nova duas vezes → volta à entrada com aviso → entra com a nova; a
  *   antiga não entra mais e o mesmo link, gasto, oferece pedir outro.
  *
@@ -18,7 +18,7 @@ import { linkFromMail, onBase, MAILPIT } from "./mailpit"
 
 const CONTROL = process.env.E2E_CONTROL_PLANE || "http://localhost:8080"
 const RUN = Date.now().toString(36)
-const courier = { name: "Entregador Senha E2E", email: `entregador.senha.${RUN}@sellvex.local`, password: `antiga-${RUN}-e2e`, next: `nova-${RUN}-e2e-ok` }
+const courier = { name: "Entregador Senha E2E", email: `entregador.senha.${RUN}@dansp.local`, password: `antiga-${RUN}-e2e`, next: `nova-${RUN}-e2e-ok` }
 let subject = ""
 
 test.beforeAll(async () => {

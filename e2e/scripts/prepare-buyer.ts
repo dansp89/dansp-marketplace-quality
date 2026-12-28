@@ -23,7 +23,7 @@ const IDP = env("E2E_IDP", "http://localhost:9000")
 async function token(id: string, secret: string): Promise<string> {
   const r = await fetch(`${IDP}/token`, {
     method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams({ grant_type: "client_credentials", client_id: id, client_secret: secret, audience: "sellvex-api" }),
+    body: new URLSearchParams({ grant_type: "client_credentials", client_id: id, client_secret: secret, audience: "dansp-api" }),
   })
   const t = ((await r.json().catch(() => ({}))) as { access_token?: string }).access_token
   if (!t) throw new Error(`sem token para ${id}: HTTP ${r.status}`)

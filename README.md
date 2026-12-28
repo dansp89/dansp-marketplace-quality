@@ -1,4 +1,4 @@
-# sellvex-marketplace-quality
+# dansp-marketplace-quality
 
 Cenários k6, soak, spike, chaos, fault injection, datasets sintéticos, capacity models e relatórios (`01-ARQUITETURA §Repositórios`; `08-INFRAESTRUTURA §Carga`). Acesso controlado.
 

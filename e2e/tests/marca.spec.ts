@@ -4,7 +4,7 @@ import { randomUUID } from "node:crypto"
 /* White label: o que o usuário vê vem da marca ativa da plataforma.
  *
  * 1. Toda app de pé mostra a marca atual (Place Premium) e nenhum
- *    "Sellvex" visível: texto do body, <title> e og:site_name. Na vitrine
+ *    "DanSP" visível: texto do body, <title> e og:site_name. Na vitrine
  *    (Nuxt SSR) confere-se também o HTML cru, fora dos comentários — o
  *    comentário de créditos no topo do documento é intencional.
  * 2. Trocar a marca (pela API e pela tela /platform/brand do admin) chega
@@ -27,7 +27,7 @@ type Brand = Record<string, unknown> & { name: string; version: number }
 
 async function operatorToken(request: APIRequestContext): Promise<string> {
   const r = await request.post(`${IDP}/token`, {
-    form: { grant_type: "client_credentials", client_id: OPERATOR.client, client_secret: OPERATOR.secret, audience: "sellvex-api" },
+    form: { grant_type: "client_credentials", client_id: OPERATOR.client, client_secret: OPERATOR.secret, audience: "dansp-api" },
   })
   expect(r.ok(), await r.text()).toBeTruthy()
   return (await r.json()).access_token as string
@@ -64,9 +64,9 @@ async function expectBrand(page: Page, url: string, name: string) {
   await page.goto(url)
   await expect.poll(async () => (await visible(page)).text + " " + (await visible(page)).title, { timeout: 20_000 }).toContain(name)
   const v = await visible(page)
-  expect(v.text).not.toMatch(/sellvex/i)
-  expect(v.title).not.toMatch(/sellvex/i)
-  expect(v.site).not.toMatch(/sellvex/i)
+  expect(v.text).not.toMatch(/dansp/i)
+  expect(v.title).not.toMatch(/dansp/i)
+  expect(v.site).not.toMatch(/dansp/i)
   return v
 }
 
@@ -78,7 +78,7 @@ test.describe("marca atual em todas as apps", () => {
     expect(html).toMatch(new RegExp(`<title>[^<]*${EXPECTED}`))
     expect(html).toContain(`og:site_name" content="${EXPECTED}"`)
     const textOnly = html.replace(/<script[\s\S]*?<\/script>/g, "").replace(/<style[\s\S]*?<\/style>/g, "").replace(/<[^>]+>/g, " ")
-    expect(textOnly).not.toMatch(/sellvex/i)
+    expect(textOnly).not.toMatch(/dansp/i)
     const v = await expectBrand(page, `${STORE}/`, EXPECTED)
     expect(v.site).toBe(EXPECTED)
   })

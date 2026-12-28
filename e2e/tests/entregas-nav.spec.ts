@@ -7,7 +7,7 @@ import { test, expect, type Page } from "@playwright/test"
  * chegar. Os tiles do mapa vêm do provedor real (sem chave). */
 
 const b64 = (o: object) => Buffer.from(JSON.stringify(o)).toString("base64url")
-const JWT = `${b64({ alg: "none", typ: "JWT" })}.${b64({ sub: "courier|nav-e2e", sellvex_actor_type: "courier", name: "Entregador Nav E2E", exp: Math.floor(Date.now() / 1000) + 3600 })}.x`
+const JWT = `${b64({ alg: "none", typ: "JWT" })}.${b64({ sub: "courier|nav-e2e", dansp_actor_type: "courier", name: "Entregador Nav E2E", exp: Math.floor(Date.now() / 1000) + 3600 })}.x`
 
 /* Rota sintética: 600 m para o norte, vira à direita, 400 m para leste. */
 const A: [number, number] = [-45.4560, -22.4260]
@@ -65,7 +65,7 @@ test("navegação no app: rotas, manobra, ETA, recálculo e chegada", async ({ p
   const errors: string[] = []
   page.on("pageerror", (e) => errors.push(e.message))
   await page.goto("/login")
-  await page.locator("input[type=email]").fill("nav.e2e@sellvex.local")
+  await page.locator("input[type=email]").fill("nav.e2e@dansp.local")
   await page.locator("input[type=password]").fill("nav-e2e-123")
   await page.getByTestId("login-submit").click()
   await expect(page).not.toHaveURL(/\/login/)

@@ -33,8 +33,8 @@ const COMMERCE = env("E2E_COMMERCE", "http://localhost:8082")
 const TRANSACTION = env("E2E_TRANSACTION", "http://localhost:8083")
 const IDP = env("E2E_IDP", "http://localhost:9000")
 const ISSUER = env("E2E_ISSUER", "http://dev-idp:9000")
-const CORE_COMPOSE = env("E2E_CORE_COMPOSE", resolve(root, "../../sellvex-marketplace-core/deploy/compose/compose.yaml"))
-const PROJECT = env("E2E_COMPOSE_PROJECT", "sellvex-minimal")
+const CORE_COMPOSE = env("E2E_CORE_COMPOSE", resolve(root, "../../dansp-marketplace-core/deploy/compose/compose.yaml"))
+const PROJECT = env("E2E_COMPOSE_PROJECT", "dansp-minimal")
 const PG = env("E2E_POSTGRES_CONTAINER", `${PROJECT}-postgres-1`)
 
 export const CDL = { client: "e2e-cdl", secret: "e2e-cdl-local-only" }
@@ -43,12 +43,12 @@ export const COURIER = { client: "e2e-entregador", secret: "e2e-entregador-local
 
 const step = (t: string) => console.log(`• ${t}`)
 const claims = (jwt: string) => JSON.parse(Buffer.from(jwt.split(".")[1]!, "base64url").toString()) as Record<string, string>
-const psql = (sql: string) => execFileSync("docker", ["exec", PG, "psql", "-U", "sellvex", "-d", "sellvex", "-Atc", sql], { encoding: "utf8" }).trim()
+const psql = (sql: string) => execFileSync("docker", ["exec", PG, "psql", "-U", "dansp", "-d", "dansp", "-Atc", sql], { encoding: "utf8" }).trim()
 
 async function token(id: string, secret: string): Promise<string | null> {
   const r = await fetch(`${IDP}/token`, {
     method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams({ grant_type: "client_credentials", client_id: id, client_secret: secret, audience: "sellvex-api" }),
+    body: new URLSearchParams({ grant_type: "client_credentials", client_id: id, client_secret: secret, audience: "dansp-api" }),
   }).catch(() => null)
   if (!r?.ok) return null
   return ((await r.json()) as { access_token?: string }).access_token ?? null
@@ -102,7 +102,7 @@ async function main() {
   const ok = async () => {
     for (const c of wanted) {
       const t = await token(c.id, c.secret)
-      if (!t || claims(t).sellvex_actor_type !== c.actor_type) return false
+      if (!t || claims(t).dansp_actor_type !== c.actor_type) return false
       if (c.actor_type === "platform_operator" && !String(claims(t).scope ?? "").includes("couriers.regimes.write")) return false
     }
     return true
@@ -116,9 +116,9 @@ async function main() {
     const merged = [...core.filter((c) => !base.some((b) => b.id === c.id)), ...base.filter((c) => !ids.has(c.id)), ...wanted]
     writeFileSync(file, JSON.stringify(merged, null, 2))
     const override = join(tmp, "compose.override.yaml")
-    writeFileSync(override, ["services:", "  dev-idp:", "    volumes:", `      - ${file}:/etc/sellvex/clients.json:ro`, "      - devidp-data:/var/lib/sellvex/devidp", ""].join("\n"))
+    writeFileSync(override, ["services:", "  dev-idp:", "    volumes:", `      - ${file}:/etc/dansp/clients.json:ro`, "      - devidp-data:/var/lib/dansp/devidp", ""].join("\n"))
     execFileSync("docker", ["compose", "-p", PROJECT, "-f", CORE_COMPOSE, "-f", override, "up", "-d", "--no-build", "--force-recreate", "dev-idp"], {
-      stdio: "inherit", env: { SELLVEX_POSTGRES_PORT: "55432", SELLVEX_VALKEY_PORT: "56379", SELLVEX_WORKER_PORT: "58081", ...process.env },
+      stdio: "inherit", env: { DANSP_POSTGRES_PORT: "55432", DANSP_VALKEY_PORT: "56379", DANSP_WORKER_PORT: "58081", ...process.env },
     })
     for (let i = 0; i < 40 && !(await ok()); i++) await new Promise((r) => setTimeout(r, 500))
     if (!(await ok())) throw new Error("o dev-idp não voltou com os clientes da logística")

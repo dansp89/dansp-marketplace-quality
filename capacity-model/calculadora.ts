@@ -6,7 +6,7 @@
  *
  * Saída principal: recursos — nós de aplicação, worker, banco (vCPU, RAM,
  * disco, IOPS), cache e células. Custo mensal (--custo) é opcional e usa só
- * AWS sa-east-1, lido de sellvex-marketplace-budget/fontes.md (preço da
+ * AWS sa-east-1, lido de dansp-marketplace-budget/fontes.md (preço da
  * família escalado linearmente pelo tamanho, como a AWS cobra dentro da
  * família); o budget não é editado.
  *
@@ -161,7 +161,7 @@ const valkeyMb = porBase(lojas, (r) => referencia("vitrine", r)?.memoria_max_mb?
 
 // ---------- custo AWS sa-east-1 (opcional) ----------
 function precosAws() {
-  const f = resolve(here, "../../sellvex-marketplace-budget/fontes.md")
+  const f = resolve(here, "../../dansp-marketplace-budget/fontes.md")
   if (!existsSync(f)) return null
   const t = readFileSync(f, "utf8")
   const hora = (re: RegExp) => Number((re.exec(t)?.[1] ?? "NaN").replace(",", "."))

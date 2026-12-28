@@ -72,7 +72,7 @@ async function until<T>(what: string, fn: () => Promise<T | null | undefined | f
 }
 async function login(email: string, password: string): Promise<string> {
   const r = await fetch(`${IDP}/token`, { method: "POST", headers: { authorization: "Basic " + btoa(`${email}:${password}`) },
-    body: new URLSearchParams({ grant_type: "client_credentials", audience: "sellvex-api" }) })
+    body: new URLSearchParams({ grant_type: "client_credentials", audience: "dansp-api" }) })
   return ((await r.json()) as { access_token: string }).access_token
 }
 const shot = (page: Page, n: string) => page.screenshot({ path: test.info().outputPath(`${n}.png`), fullPage: true })
@@ -89,11 +89,11 @@ async function staffPage(browser: Browser, base: string, client: string, secret:
 
 /* Onde o MapLibre pôs o marcador do entregador, e para onde o veículo aponta. */
 async function marker(page: Page) {
-  const m = page.locator(".sx-tmap__courier").first()
+  const m = page.locator(".ds-tmap__courier").first()
   await expect(m).toBeVisible()
   return {
     at: (await m.getAttribute("style")) ?? "",
-    turn: (await m.locator(".sx-tmap__vehicle").getAttribute("style")) ?? "",
+    turn: (await m.locator(".ds-tmap__vehicle").getAttribute("style")) ?? "",
   }
 }
 
@@ -153,7 +153,7 @@ test("preparo: entregador de bicicleta na frota da loja e pedido com destino no 
   const variant = (products.items as { variants?: { id: string; available?: number }[] }[]).flatMap((p) => p.variants ?? []).find((v) => (v.available ?? 0) > 0)?.id ?? E.variant.id
   await ok("PUT", `${COMMERCE}${F}/carts/${cart.id}/items/${variant}`, null, { quantity: 1 })
   const address = { country: "BR", postal_code: "37500-123", region: "MG", locality: "Itajubá", line1: "Rua Dr. Pereira, 45", line2: "Centro", ...DEST }
-  await ok("PUT", `${COMMERCE}${F}/carts/${cart.id}/delivery`, null, { address, contact: { name: "Teste Rastreio", email: `teste.rastreio.${stamp}@sellvex.local`, phone: "+5535999991234" } })
+  await ok("PUT", `${COMMERCE}${F}/carts/${cart.id}/delivery`, null, { address, contact: { name: "Teste Rastreio", email: `teste.rastreio.${stamp}@dansp.local`, phone: "+5535999991234" } })
   await ok("POST", `${COMMERCE}${F}/carts/${cart.id}/claim`, buyerTok)
   const checkout = await ok("POST", `${TRANSACTION}${F}/checkouts`, buyerTok, { cart_id: cart.id, payment_method_token: "manual:pix" })
   await until("o Pix pendente", async () => (await ok("GET", `${TRANSACTION}${F}/checkouts/${checkout.id}`, null)).status === "payment_pending")
@@ -237,7 +237,7 @@ test("comprador, lojista e rede veem o marcador andar; ao entregar, some", async
   const admin = await staffPage(browser, ADMIN, L.cdl.client, L.cdl.secret)
   await admin.goto(`${ADMIN}/logistics/dispatch?org=${E.org}`)
   await expect(admin.getByTestId("network-map")).toBeVisible()
-  await expect(admin.locator(".sx-tmap__courier[title*='Rastreio']")).toBeVisible({ timeout: 30_000 })
+  await expect(admin.locator(".ds-tmap__courier[title*='Rastreio']")).toBeVisible({ timeout: 30_000 })
   await noCdl(admin)
   await shot(admin, "03-rede-monitor")
   await admin.goto(`${ADMIN}/logistics/dispatch/${E.store}/${taskId}?org=${E.org}`)

@@ -25,7 +25,7 @@ para todas. Testes por app continuam em cada repositório (vitest); este
 ## Rodar
 
 Pré-requisitos: a stack do core de pé e semeada (memória
-`bringing-the-local-stack-up`; `sellvex marketplace --local --reason ...`),
+`bringing-the-local-stack-up`; `dansp marketplace --local --reason ...`),
 e as três apps servidas:
 
 | App | Porta | Como |
@@ -33,7 +33,7 @@ e as três apps servidas:
 | app-store (Nuxt) | 5190 | `bun run build && PORT=5190 bun .output/server/index.mjs` |
 | app-mobile | 5191 | `bun run build && bunx vite preview --port 5191` |
 | app-seller | 5301 | `bun run build && bunx vite preview --port 5301` |
-| app-mobile, sabor entregas | 5192 | `SELLVEX_APP_FLAVOUR=entregas bun run build && SELLVEX_APP_FLAVOUR=entregas bunx vite preview --port 5192` |
+| app-mobile, sabor entregas | 5192 | `DANSP_APP_FLAVOUR=entregas bun run build && DANSP_APP_FLAVOUR=entregas bunx vite preview --port 5192` |
 | app-store de **uma loja** (comprador, newsletter) | 5193 | a mesma build da 5190: `PORT=5193 NUXT_PUBLIC_STORE_ID=<loja de .tmp/state.json> bun .output/server/index.mjs` |
 
 ```bash
@@ -41,7 +41,7 @@ bun install
 bun run prepare-stack      # idempotente: comprador, lojista, filiação, módulo de pagamentos
 bun run prepare-logistics  # operador e CDL de teste (e2e-operador, e2e-cdl), frota, regime
 bun run prepare-buyer      # retirada e transportadora da loja do comprador
-sh ../../sellvex-marketplace-core/deploy/compose/mailpit-connector.sh
+sh ../../dansp-marketplace-core/deploy/compose/mailpit-connector.sh
                            # e-mail pelo Mailpit; de novo sempre que o Mailpit for recriado
 bun run test            # loja-web, loja-celular e depois lojista
 bun run report          # relatório com as capturas de cada passo
@@ -97,7 +97,7 @@ Ver o cabeçalho de `scripts/prepare-stack.ts`. Em resumo: não há cadastro
 público de comprador nem forma de um teste conceder filiação sem a senha
 do develop da instalação, então o comprador é criado no dev-idp e a
 filiação do lojista é gravada no Postgres local. O cliente do lojista leva
-o `sellvex_store_id` da loja escolhida num arquivo de clientes em `.tmp/`,
+o `dansp_store_id` da loja escolhida num arquivo de clientes em `.tmp/`,
 montado no dev-idp por um override do compose — o repositório do core não
 é alterado.
 
@@ -119,7 +119,7 @@ privada com o entregador e faz a CDL aprovar documento e cadastro.
 ## Entregadores simulados
 
 `tests/simulador.spec.ts` (projeto `simulador`) recria o worker com
-`SELLVEX_COURIER_SIMULATOR=on` para a CDL da loja, confere
+`DANSP_COURIER_SIMULATOR=on` para a CDL da loja, confere
 `/v1/health/config`, faz um pedido com entrega local pela API e espera um
 entregador simulado aceitar, coletar e entregar sozinho; depois confere o
 selo «Modo de teste» e o «Simulado» no painel da CDL e recria o worker com
@@ -133,7 +133,7 @@ E2E_ADMIN_URL=http://localhost:5300 bunx playwright test --project=simulador
 ## Ambiente (achados de 12/12/2026)
 
 - As APIs têm de estar no **compose**, não no kind dos testes de
-  resiliência (`bun chaos/sellvex/down.ts` devolve).
+  resiliência (`bun chaos/dansp/down.ts` devolve).
 - O Chrome headless sem GPU não tem WebGL: a configuração liga o
   SwiftShader, senão nenhum mapa desenha.
 - Painéis em modo dev (5300/5301) ficam velhos quando o app-shared ganha

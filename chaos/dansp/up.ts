@@ -1,18 +1,18 @@
-// Põe as APIs do Sellvex dentro do cluster kind de testes, com HPA, VPA,
+// Põe as APIs do DanSP dentro do cluster kind de testes, com HPA, VPA,
 // PDB e probes, usando os bancos da stack local (docker compose) que já
 // têm as lojas de demonstração. Os painéis e a loja continuam chamando
 // 127.0.0.1:8080/8082/8083: um balanceador nginx nessas portas espalha as
 // requisições pelos nós do kind, então derrubar um pod ou um nó aparece
 // para quem está usando o painel.
 //
-//   bun chaos/sellvex/up.ts      liga (para as APIs do compose)
-//   bun chaos/sellvex/down.ts    desliga e devolve as APIs do compose
+//   bun chaos/dansp/up.ts      liga (para as APIs do compose)
+//   bun chaos/dansp/down.ts    desliga e devolve as APIs do compose
 import { $ } from "bun";
 
 const CLUSTER = process.env.KIND_CLUSTER ?? "chaos";
-const NS = "sellvex";
-const COMPOSE = process.env.COMPOSE_PROJECT ?? "sellvex-minimal";
-const LB = "sellvex-kind-lb";
+const NS = "dansp";
+const COMPOSE = process.env.COMPOSE_PROJECT ?? "dansp-minimal";
+const LB = "dansp-kind-lb";
 
 type Svc = { name: string; port: number; nodePort: number; hostPort?: number; http: string };
 export const SERVICES: Svc[] = [
@@ -30,8 +30,8 @@ console.log(`gateway do kind ${kindNet}; nós de trabalho ${nodes.join(", ")}`);
 // compose estão publicadas.
 function rewrite(k: string, v: string): string | null {
   if (k.startsWith("PATH") || k.startsWith("SSL_CERT")) return null;
-  if (k === "SELLVEX_HTTP_ADDR") return null;
-  if (k === "SELLVEX_AUTH_ISSUER") return v; // é o "iss" do token, não um endereço
+  if (k === "DANSP_HTTP_ADDR") return null;
+  if (k === "DANSP_AUTH_ISSUER") return v; // é o "iss" do token, não um endereço
   return v
     .replace("@postgres:5432/", `@${kindNet}:55432/`)
     .replace("nats://nats:4222", `nats://${kindNet}:4222`)
@@ -44,7 +44,7 @@ const docs: unknown[] = [{ apiVersion: "v1", kind: "Namespace", metadata: { name
 for (const s of SERVICES) {
   const container = `${COMPOSE}-${s.name}-1`;
   const env = (await $`docker inspect ${container} -f ${"{{range .Config.Env}}{{println .}}{{end}}"}`.text()).trim().split("\n");
-  const data: Record<string, string> = { SELLVEX_HTTP_ADDR: s.http };
+  const data: Record<string, string> = { DANSP_HTTP_ADDR: s.http };
   for (const line of env) {
     const i = line.indexOf("=");
     const v = rewrite(line.slice(0, i), line.slice(i + 1));
@@ -63,7 +63,7 @@ for (const s of SERVICES) {
             topologySpreadConstraints: [{ maxSkew: 1, topologyKey: "kubernetes.io/hostname", whenUnsatisfiable: "ScheduleAnyway", labelSelector: { matchLabels: labels } }],
             terminationGracePeriodSeconds: 30,
             containers: [{
-              name: s.name, image: `sellvex-marketplace-${s.name}:local`, imagePullPolicy: "Never",
+              name: s.name, image: `dansp-marketplace-${s.name}:local`, imagePullPolicy: "Never",
               envFrom: [{ secretRef: { name: `${s.name}-env` } }],
               ports: [{ name: "http", containerPort: s.port }],
               startupProbe: { httpGet: { path: "/v1/health/liveness", port: "http" }, periodSeconds: 2, failureThreshold: 60 },
@@ -92,7 +92,7 @@ for (const s of SERVICES) {
 }
 
 console.log("==> imagens para o kind");
-for (const s of SERVICES) await $`kind load docker-image sellvex-marketplace-${s.name}:local --name ${CLUSTER}`.quiet();
+for (const s of SERVICES) await $`kind load docker-image dansp-marketplace-${s.name}:local --name ${CLUSTER}`.quiet();
 
 console.log("==> manifestos");
 await $`kubectl apply -f - < ${new Response(docs.map((d) => JSON.stringify(d)).join("\n"))}`.quiet();
@@ -115,4 +115,4 @@ for (const s of SERVICES.filter((s) => s.hostPort)) {
   const code = (await $`curl -s -o /dev/null -w ${"%{http_code}"} http://127.0.0.1:${s.hostPort}/v1/health/readiness`.nothrow().text()).trim();
   console.log(`  ${s.name}: 127.0.0.1:${s.hostPort} → ${code}`);
 }
-console.log("pronto. Para desligar: bun chaos/sellvex/down.ts");
+console.log("pronto. Para desligar: bun chaos/dansp/down.ts");

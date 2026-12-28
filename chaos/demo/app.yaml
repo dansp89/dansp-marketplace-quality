@@ -1,5 +1,5 @@
 # App de demonstração para validar a bateria num cluster local (kind),
-# configurada como as do Sellvex: 2 réplicas espalhadas, PDB, HPA por CPU
+# configurada como as do DanSP: 2 réplicas espalhadas, PDB, HPA por CPU
 # (60%) e VPA só de memória em InPlaceOrRecreate. hpa-example é a imagem
 # do tutorial oficial do HPA: cada requisição gasta CPU de verdade.
 apiVersion: apps/v1

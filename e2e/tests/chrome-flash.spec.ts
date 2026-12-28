@@ -32,29 +32,29 @@ const APPS: App[] = [
     name: "entregas", url: process.env.E2E_ENTREGAS_URL || "http://localhost:5192", signIn: "/login",
     chrome: ["app-chrome-top", "app-chrome-tabs"],
     /* @aparajita/capacitor-secure-storage no navegador: localStorage com prefixo, valor em JSON. */
-    seed: (t) => `localStorage.setItem("capacitor-storage_sx-courier-session", ${JSON.stringify(JSON.stringify(t))})`,
+    seed: (t) => `localStorage.setItem("capacitor-storage_ds-courier-session", ${JSON.stringify(JSON.stringify(t))})`,
   },
   {
     name: "plataforma", url: process.env.E2E_ADMIN_URL || "http://localhost:5300", signIn: "/sign-in",
     chrome: ["app-chrome"],
-    seed: (t) => `sessionStorage.setItem("sx-platform-client-session", ${JSON.stringify(t)})`,
+    seed: (t) => `sessionStorage.setItem("ds-platform-client-session", ${JSON.stringify(t)})`,
   },
   {
     name: "lojista", url: process.env.E2E_SELLER_URL || "http://localhost:5301", signIn: "/sign-in",
     chrome: ["app-chrome"],
-    seed: (t) => `sessionStorage.setItem("sx-seller-client-session", ${JSON.stringify(t)})`,
+    seed: (t) => `sessionStorage.setItem("ds-seller-client-session", ${JSON.stringify(t)})`,
   },
 ]
 
 const b64 = (o: object) => Buffer.from(JSON.stringify(o)).toString("base64url")
 const fakeJwt = (actor: string) => `${b64({ alg: "none" })}.${b64({
-  sub: "e2e-chrome", name: "E2E Chrome", email: "chrome@sellvex.local", sellvex_actor_type: actor,
+  sub: "e2e-chrome", name: "E2E Chrome", email: "chrome@dansp.local", dansp_actor_type: actor,
   exp: Math.floor(Date.now() / 1000) + 3600,
 })}.x`
 
 const OBSERVER = (ids: string[]) => `(() => {
   const ids = ${JSON.stringify(ids)}
-  const seen = (window.__sxSeen = new Set())
+  const seen = (window.__dsSeen = new Set())
   const scan = (root) => {
     if (!(root instanceof Element)) return
     for (const id of ids) {
@@ -66,13 +66,13 @@ const OBSERVER = (ids: string[]) => `(() => {
 })()`
 
 async function seenIds(page: Page): Promise<string[]> {
-  return page.evaluate(() => [...((window as unknown as { __sxSeen: Set<string> }).__sxSeen ?? [])])
+  return page.evaluate(() => [...((window as unknown as { __dsSeen: Set<string> }).__dsSeen ?? [])])
 }
 
 async function stubApi(page: Page) {
   await page.route(/\/(v1|api)\//, (route) => {
     /* Só as chamadas de dados: com o painel em modo dev, o Vite serve o
-       código de @sellvex/api em /packages/api/..., e responder JSON a um
+       código de @dansp/api em /packages/api/..., e responder JSON a um
        script deixava o app sem montar. */
     if (!["fetch", "xhr"].includes(route.request().resourceType())) return route.continue()
     return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ items: [], data: [] }) })

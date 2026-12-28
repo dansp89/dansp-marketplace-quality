@@ -4,7 +4,7 @@
  *
  * Os produtos de demonstração não têm imagem, e a vitrine sem foto parece
  * vazia. Para cada tipo de produto (o título sem " — modelo N"), busca no
- * catálogo coletado (Postgres do sellvex-ml-catalogo) produtos parecidos
+ * catálogo coletado (Postgres do dansp-ml-catalogo) produtos parecidos
  * com foto e usa uma foto diferente por modelo. O envio segue o caminho de
  * qualquer lojista: intenção → PUT dos bytes → finalizar → publicar →
  * galeria do produto. Sem --refazer, produto que já tem galeria é pulado:
@@ -20,10 +20,10 @@ const REDO = args.includes("--refazer")
 const IDP = "http://localhost:9000"
 const CONTROL = "http://localhost:8080"
 const COMMERCE = "http://localhost:8082"
-const PG = "sellvex-minimal-postgres-1"
-const CAT = "sellvex-ml-catalogo-postgres-1"
+const PG = "dansp-minimal-postgres-1"
+const CAT = "dansp-ml-catalogo-postgres-1"
 
-const sql = (container: string, q: string, user = "sellvex", db = "sellvex") =>
+const sql = (container: string, q: string, user = "dansp", db = "dansp") =>
   execFileSync("docker", ["exec", container, "psql", "-U", user, "-d", db, "-AtF", "\t", "-c", q], { encoding: "utf8", maxBuffer: 64 << 20 })
     .trim().split("\n").filter(Boolean).map((l) => l.split("\t"))
 const catEnv = (k: string) => execFileSync("docker", ["exec", CAT, "printenv", k], { encoding: "utf8" }).trim()
@@ -31,7 +31,7 @@ const catEnv = (k: string) => execFileSync("docker", ["exec", CAT, "printenv", k
 async function token(): Promise<string> {
   const r = await fetch(`${IDP}/token`, {
     method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams({ grant_type: "client_credentials", client_id: "daniel.rootdir+develop@gmail.com", client_secret: "123456", audience: "sellvex-api" }),
+    body: new URLSearchParams({ grant_type: "client_credentials", client_id: "daniel.rootdir+develop@gmail.com", client_secret: "123456", audience: "dansp-api" }),
   })
   const b = await r.json() as { access_token?: string }
   if (!b.access_token) throw new Error("o dev-idp não emitiu token para o develop")

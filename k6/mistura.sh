@@ -5,7 +5,7 @@
 #
 #   ./k6/mistura.sh <TAXA req/s> <DURACAO s>
 #
-# Local: lê a senha do contêiner sellvex-minimal-postgres-1 (nunca imprime).
+# Local: lê a senha do contêiner dansp-minimal-postgres-1 (nunca imprime).
 # Em ambiente parecido com produção: exporte PGHOST/PGPORT/PGUSER/PGPASSWORD/
 # PGDATABASE (do primário, não do PgBouncer) e COMMERCE/TRANSACTION/IDP, e
 # rode o k6 de uma máquina fora do cluster com pelo menos 4 núcleos livres.
@@ -13,8 +13,8 @@ set -euo pipefail
 TAXA=${1:-50}; DURACAO=${2:-60}
 cd "$(dirname "$0")"
 if [ -z "${PGPASSWORD:-}" ]; then
-  PGPASSWORD=$(docker inspect sellvex-minimal-postgres-1 --format '{{range .Config.Env}}{{println .}}{{end}}' | sed -n 's/^POSTGRES_PASSWORD=//p')
-  export PGPASSWORD PGHOST=127.0.0.1 PGPORT=55432 PGUSER=sellvex PGDATABASE=sellvex
+  PGPASSWORD=$(docker inspect dansp-minimal-postgres-1 --format '{{range .Config.Env}}{{println .}}{{end}}' | sed -n 's/^POSTGRES_PASSWORD=//p')
+  export PGPASSWORD PGHOST=127.0.0.1 PGPORT=55432 PGUSER=dansp PGDATABASE=dansp
 fi
 q() { psql -XAtq -c "$1"; }
 mkdir -p .tmp

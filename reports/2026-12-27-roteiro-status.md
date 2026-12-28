@@ -14,7 +14,7 @@ Tiny, PDV, buy box, provador virtual (este último em `wip/virtual-try-on`).
 
 | # | Item | Situação | Evidência |
 |---|------|----------|-----------|
-| 1 | Selo "chega hoje" | pela metade | `shipping.ArrivesToday` + política `shipping.same_day_cutoff`; aparece só na cotação de frete (SxShippingOptions). Não aparece na busca, nos cards nem no app-store (Nuxt) |
+| 1 | Selo "chega hoje" | pela metade | `shipping.ArrivesToday` + política `shipping.same_day_cutoff`; aparece só na cotação de frete (DsShippingOptions). Não aparece na busca, nos cards nem no app-store (Nuxt) |
 | 2 | Compra garantida com regra pública | falta | só regras de disputa (`returns/application/rules.go`); nenhuma página/política de garantia |
 | 3 | Loja verificada com selo | falta | só verificação de contato em identity |
 | 4 | Avaliação com foto/vídeo, nota da entrega, ocultação de dados | pela metade | nota da entrega pronta, inclusive no formulário da vitrine (`storefront.reviewForm.get`, core 3e7775c5); falta foto/vídeo com ocultação automática |

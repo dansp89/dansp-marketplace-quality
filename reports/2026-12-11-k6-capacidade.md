@@ -1,6 +1,6 @@
 # Capacidade com k6: 200, 4.000 e 40.000 lojas, e projeção até 6 milhões
 
-Data: 2026-12-11 · Stack local `sellvex-minimal` · Dados em `reports/data/2026-12-11/` (40.000) e `reports/data/2026-12-11-limpo/` (200 e 4.000).
+Data: 2026-12-11 · Stack local `dansp-minimal` · Dados em `reports/data/2026-12-11/` (40.000) e `reports/data/2026-12-11-limpo/` (200 e 4.000).
 
 **O que este relatório é:** a mesma bateria de 2026-11-25, rodada de novo com o core atual (fase A de `DEC-DATA-001`, que pôs `store_id` em 17 tabelas filhas por trigger) em 200, 4.000 e 40.000 lojas, mais a projeção da calculadora para 120 mil, 300 mil e 6 milhões.
 
@@ -25,7 +25,7 @@ Data: 2026-12-11 · Stack local `sellvex-minimal` · Dados em `reports/data/2026
 
 ### Defeito encontrado no gerador
 
-Depois de `seed.ts --remove` e nova semeadura, o `preparar.ts` não recriava o dev-idp. Ele seguia emitindo tokens com o `sellvex_store_id` das lojas apagadas, e toda chamada dos lojistas de carga dava 404.
+Depois de `seed.ts --remove` e nova semeadura, o `preparar.ts` não recriava o dev-idp. Ele seguia emitindo tokens com o `dansp_store_id` das lojas apagadas, e toda chamada dos lojistas de carga dava 404.
 
 Corrigido com `--force-recreate` (commit `7d3019d`). As rodadas que só acrescentam lojas, como 4.000 e 40.000 na passada contínua, não foram afetadas: as 20 lojas quentes mantêm os ids.
 
@@ -84,7 +84,7 @@ Mesma regra de 2026-11-25: o degrau quebra com p95 acima do orçamento, erro aci
 ## Como reproduzir
 
 ```sh
-cd sellvex-marketplace-quality
+cd dansp-marketplace-quality
 DIA=2026-12-11-limpo bun datasets/carga/seed.ts --remove
 DIA=2026-12-11-limpo bun datasets/carga/seed.ts 200 && bun k6/preparar.ts && DIA=2026-12-11-limpo bun k6/medir.ts 200
 DIA=2026-12-11-limpo bun datasets/carga/seed.ts 4000 && bun k6/preparar.ts && DIA=2026-12-11-limpo bun k6/medir.ts 4000

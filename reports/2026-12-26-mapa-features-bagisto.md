@@ -1,8 +1,8 @@
-# Mapa de features do Bagisto x Sellvex (26/12/2026)
+# Mapa de features do Bagisto x DanSP (26/12/2026)
 
 Fontes: bagisto.com/en/features, README do github.com/bagisto/bagisto, devdocs e catálogo
-público de extensões (conhecimento das extensões conhecidas). Do lado Sellvex: os 43 módulos
-em `sellvex-marketplace-core/internal/modules` (descrição de cada `manifest.yaml`), as páginas
+público de extensões (conhecimento das extensões conhecidas). Do lado DanSP: os 43 módulos
+em `dansp-marketplace-core/internal/modules` (descrição de cada `manifest.yaml`), as páginas
 de `app-admin`, `app-seller` e `storefront`, e o roadmap aprovado em 25/12.
 
 Só ideias de funcionalidade; nenhum código ou marca é copiado.
@@ -11,7 +11,7 @@ Legenda: **Temos?** sim / parcial / não. **Prioridade** alta / média / baixa. 
 
 ## 1. Core: catálogo e conteúdo
 
-| Feature do Bagisto | Temos? | Onde no Sellvex | Lacuna | Prior. | Esf. |
+| Feature do Bagisto | Temos? | Onde no DanSP | Lacuna | Prior. | Esf. |
 |---|---|---|---|---|---|
 | Produto simples e com variações (configurável) | sim | `catalog`; admin Products/ProductEdit, seller ProductEdit | — | — | — |
 | Atributos personalizados e famílias de atributos | parcial | `catalog` (variações) | família de atributos por categoria, para filtro e cadastro guiado | alta | M |
@@ -37,7 +37,7 @@ Legenda: **Temos?** sim / parcial / não. **Prioridade** alta / média / baixa. 
 
 ## 2. Core: vendas, pedidos, frete, fiscal
 
-| Feature do Bagisto | Temos? | Onde no Sellvex | Lacuna | Prior. | Esf. |
+| Feature do Bagisto | Temos? | Onde no DanSP | Lacuna | Prior. | Esf. |
 |---|---|---|---|---|---|
 | Carrinho e checkout | sim | `carts`, `checkout`; `/cart`, `/checkout` | — | — | — |
 | Checkout de uma página / visitante | parcial | Checkout.vue | compra sem cadastro (guest) com conta criada depois | média | M |
@@ -61,7 +61,7 @@ Legenda: **Temos?** sim / parcial / não. **Prioridade** alta / média / baixa. 
 
 ## 3. Multi-vendor marketplace
 
-| Feature do Bagisto | Temos? | Onde no Sellvex | Lacuna | Prior. | Esf. |
+| Feature do Bagisto | Temos? | Onde no DanSP | Lacuna | Prior. | Esf. |
 |---|---|---|---|---|---|
 | Cadastro e aprovação de vendedor | sim | `/seller/signup`, seller `approval`, aprovação de loja | — | — | — |
 | Painel do vendedor (catálogo, pedidos, transações) | sim | app-seller inteiro | — | — | — |
@@ -85,7 +85,7 @@ Legenda: **Temos?** sim / parcial / não. **Prioridade** alta / média / baixa. 
 
 ## 4. B2B
 
-| Feature do Bagisto | Temos? | Onde no Sellvex | Lacuna | Prior. | Esf. |
+| Feature do Bagisto | Temos? | Onde no DanSP | Lacuna | Prior. | Esf. |
 |---|---|---|---|---|---|
 | Conta de empresa com vários usuários | parcial | `organizations`, `identity` (lado lojista) | conta CNPJ do comprador com compradores filhos | média | M |
 | Cotação / RFQ e negociação | não | — | pedir orçamento à loja, resposta com preço | média | M |
@@ -96,7 +96,7 @@ Legenda: **Temos?** sim / parcial / não. **Prioridade** alta / média / baixa. 
 
 ## 5. POS (ponto de venda)
 
-| Feature do Bagisto | Temos? | Onde no Sellvex | Lacuna | Prior. | Esf. |
+| Feature do Bagisto | Temos? | Onde no DanSP | Lacuna | Prior. | Esf. |
 |---|---|---|---|---|---|
 | PDV no navegador com estoque unificado | não | `inventory` pronto para ser fonte única | PDV simples no app-seller (venda no balcão baixa estoque) | alta | G |
 | Caixa, operadores, sangria | não | — | abertura/fechamento de caixa | média | M |
@@ -106,7 +106,7 @@ Legenda: **Temos?** sim / parcial / não. **Prioridade** alta / média / baixa. 
 
 ## 6. PWA, mobile e headless
 
-| Feature do Bagisto | Temos? | Onde no Sellvex | Lacuna | Prior. | Esf. |
+| Feature do Bagisto | Temos? | Onde no DanSP | Lacuna | Prior. | Esf. |
 |---|---|---|---|---|---|
 | PWA instalável, offline | parcial | Nuxt SSR; roadmap "PWA para sinal fraco" | manifest, service worker, push web | alta | M |
 | App nativo do comprador | não | app de entregas existe ("Log") | app comprador (PWA primeiro) | baixa | G |
@@ -119,7 +119,7 @@ Legenda: **Temos?** sim / parcial / não. **Prioridade** alta / média / baixa. 
 
 ## 7. IA
 
-| Feature do Bagisto | Temos? | Onde no Sellvex | Lacuna | Prior. | Esf. |
+| Feature do Bagisto | Temos? | Onde no DanSP | Lacuna | Prior. | Esf. |
 |---|---|---|---|---|---|
 | Geração de descrição/título/tags com LLM | sim | `assist` | — | — | — |
 | Cadastro por foto | parcial | `assist` | foto → produto completo (roadmap ★) | alta | M |
@@ -127,12 +127,12 @@ Legenda: **Temos?** sim / parcial / não. **Prioridade** alta / média / baixa. 
 | Busca semântica / "você quis dizer" | parcial | `search`, OpenSearch aprovado | sinônimos, correção, linguagem natural | alta | M |
 | Recomendação de produtos | não | — | "quem comprou também comprou", vistos recentemente | alta | M |
 | Chatbot de atendimento | não | roadmap (respostas com aprovação) | resposta sugerida a perguntas, aprovada pela loja | média | M |
-| Geração/melhoria de imagem | não | roadmap (base sellvex-compress) | remover fundo, melhorar foto | média | M |
+| Geração/melhoria de imagem | não | roadmap (base dansp-compress) | remover fundo, melhorar foto | média | M |
 | Servidor MCP / prontidão para agentes de IA | não | — | expor catálogo e pedidos a agentes (MCP/feeds) | baixa | M |
 
 ## 8. Multi-tenant SaaS e infraestrutura
 
-| Feature do Bagisto | Temos? | Onde no Sellvex | Lacuna | Prior. | Esf. |
+| Feature do Bagisto | Temos? | Onde no DanSP | Lacuna | Prior. | Esf. |
 |---|---|---|---|---|---|
 | Várias lojas isoladas num só sistema | sim | `stores`, `organizations`, `controlplane` (células) | — | — | — |
 | Loja com domínio próprio | parcial | `channels` (canal próprio) | domínio custom com TLS automático | média | M |
@@ -142,7 +142,7 @@ Legenda: **Temos?** sim / parcial / não. **Prioridade** alta / média / baixa. 
 
 ## 9. Extensões pagas populares
 
-| Feature do Bagisto | Temos? | Onde no Sellvex | Lacuna | Prior. | Esf. |
+| Feature do Bagisto | Temos? | Onde no DanSP | Lacuna | Prior. | Esf. |
 |---|---|---|---|---|---|
 | Programa de pontos | sim | `loyalty` | — | — | — |
 | Vale-presente | não | roadmap | gift card digital | média | M |

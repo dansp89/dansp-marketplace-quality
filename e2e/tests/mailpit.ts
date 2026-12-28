@@ -29,7 +29,7 @@ export async function linkFromMail(to: string, path: RegExp, timeout = 60_000): 
 }
 
 /** O mesmo caminho e consulta, na app que o teste está servindo: o link do
-    e-mail aponta para SELLVEX_*_URL, que pode ser outra porta. */
+    e-mail aponta para DANSP_*_URL, que pode ser outra porta. */
 export function onBase(link: URL): string {
   return `${link.pathname}${link.search}`
 }
